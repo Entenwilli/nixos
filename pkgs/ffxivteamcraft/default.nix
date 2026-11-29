@@ -6,11 +6,11 @@
   nix-update-script,
 }: let
   pname = "ffxiv-teamcraft";
-  version = "11.4.25";
+  version = "11.4.34";
 
   appimageSrc = fetchurl {
     url = "https://github.com/ffxiv-teamcraft/ffxiv-teamcraft/releases/download/v${version}/FFXIV-Teamcraft.AppImage";
-    hash = "sha256-hfQYm11qgoeZjgwGS1gb8+BKLyIAPW2LyH5alJTujus=";
+    hash = "sha256-926hige38S6WidzmvwznYdDUL/O1YIPgznUBfgNP/m0=";
   };
 
   appimageContents = appimageTools.extract {

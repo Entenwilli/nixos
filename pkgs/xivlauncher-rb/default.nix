@@ -14,25 +14,23 @@
   copyDesktopItems,
   makeDesktopItem,
   makeWrapper,
-  applyPatches,
   useSteamRun ? true,
 }: let
-  rev = "1.4.0.8";
+  rev = "1.4.0.12";
 in
   buildDotnetModule rec {
     pname = "XIVLauncher";
     version = rev;
 
-    src = applyPatches {
-      src = fetchFromGitHub {
-        owner = "rankynbass";
-        repo = "XIVLauncher.Core";
-        rev = "rb-v${rev}";
-        hash = "sha256-hZCuxGdaH+UuYK+pARocBDggE+pQ0WNJWfw+M96LFhY=";
-        fetchSubmodules = true;
-      };
-      patches = [./xivlauncher-fix-run.patch];
+    src = fetchFromGitHub {
+      owner = "rankynbass";
+      repo = "XIVLauncher.Core";
+      rev = "rb-v${rev}";
+      hash = "sha256-nDcgHXjuIst8v8QD1oCl+Z5Fvi5M+WFv9RDd/kBSo6s=";
+      fetchSubmodules = true;
     };
+
+    patches = [./xivlauncher-fix-run.patch];
 
     nativeBuildInputs = [
       copyDesktopItems

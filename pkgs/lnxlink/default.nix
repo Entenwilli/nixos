@@ -7,12 +7,12 @@
 }:
 python3Packages.buildPythonApplication rec {
   pname = "lnxlink";
-  version = "2026.2.0";
+  version = "2026.10.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-1sFU5jz8tVOTvWx13J31rUMElrcy01jIV7F1pcZuDVI=";
+    hash = "sha256-ovR+ux83j2wmsPOaSo4vA4T33jHxz3P0fKaDQmA5608=";
   };
 
   postPatch = ''
