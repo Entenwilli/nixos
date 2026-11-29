@@ -7,6 +7,7 @@
   wonderdraft = pkgs.callPackage ./wonderdraft {};
   claude-desktop = pkgs.callPackage ./claude-desktop {};
   lnxlink = pkgs.callPackage ./lnxlink {};
+  kobodl = pkgs.callPackage ./kobodl {};
   hyprland-preview-share-picker = pkgs.callPackage ./hyprland-preview-share-picker {};
   ffxiv-teamcraft = pkgs.callPackage ./ffxivteamcraft {};
   xivlauncher-rb = pkgs.callPackage ./xivlauncher-rb {};

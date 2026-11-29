@@ -18,6 +18,7 @@
       self.nixosModules.hyprland
       self.nixosModules.i18n
       self.nixosModules.impermanence
+      self.nixosModules.kobodl
       self.nixosModules.laptop-additions
       self.nixosModules.lnxlink
       self.nixosModules.network
