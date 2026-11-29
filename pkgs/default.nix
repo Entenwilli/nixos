@@ -4,6 +4,7 @@
   ...
 }: {
   eclipse-dfa = pkgs.callPackage ./eclipse-dfa {};
+  asbplayer = pkgs.callPackage ./asbplayer {};
   wonderdraft = pkgs.callPackage ./wonderdraft {};
   claude-desktop = pkgs.callPackage ./claude-desktop {};
   lnxlink = pkgs.callPackage ./lnxlink {};
