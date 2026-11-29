@@ -87,6 +87,10 @@
       max-jobs = "auto";
     };
 
+    nix.daemonCPUSchedPolicy = "batch";
+    nix.daemonIOSchedClass = "best-effort";
+    nix.daemonIOSchedPriority = 7;
+
     # Flake caching
     nix.settings = {
       substituters = [
