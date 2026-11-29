@@ -16,6 +16,7 @@
       self.homeManagerModules.niri
       self.homeManagerModules.sunsetr
       self.homeManagerModules.browser
+      self.homeManagerModules.calibre
       self.homeManagerModules.covers
       self.homeManagerModules.cli-tools
       self.homeManagerModules.codium
@@ -121,6 +122,7 @@
       pkgs.jq
       pkgs.wine64Packages.unstableFull
       pkgs.unstable.winetricks
+      pkgs.unstable.bottles
     ];
     hyprland.keyboardLayout = "us";
 
@@ -185,6 +187,9 @@
 
     # Enable browser
     browser.enable = true;
+
+    # Enable calibre
+    calibre.enable = true;
 
     home.file.".config/electron-flags.conf".text = ''
       --ozone-platform=wayland --force_low_power_gpu
