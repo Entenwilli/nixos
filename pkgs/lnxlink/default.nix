@@ -15,13 +15,6 @@ python3Packages.buildPythonApplication rec {
     hash = "sha256-ovR+ux83j2wmsPOaSo4vA4T33jHxz3P0fKaDQmA5608=";
   };
 
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail "setuptools~=68.0.0" "setuptools" \
-      --replace-fail "wheel~=0.40.0" "wheel" \
-      --replace-fail '"asyncio>=3.4.3",' ""
-  '';
-
   nativeBuildInputs = [
     python3Packages.setuptools
     python3Packages.wheel
