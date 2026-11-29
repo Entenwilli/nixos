@@ -6,13 +6,13 @@
 }:
 stdenv.mkDerivation rec {
   pname = "asbplayer";
-  version = "1.22.0";
+  version = "1.23.0";
 
   addonId = "{e4b27483-2e73-4762-b2ec-8d988a143a40}";
 
   src = fetchurl {
     url = "https://github.com/asbplayer/asbplayer/releases/download/v${version}/asbplayer_language_learning-${version}.xpi";
-    sha256 = "sha256-NDoIszAhaqqys5Au281fkRyg8JLx4XObczPHL7D+uF0=";
+    sha256 = "sha256-xVcxvVedhLUMSPJKVVnaOVoa+ID6UkzeO9pPXKYW1xc=";
   };
 
   preferLocalBuild = true;
