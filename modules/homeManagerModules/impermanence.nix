@@ -31,6 +31,7 @@
           ".nix-csp-wine"
           ".local/share/Anki2"
           ".local/share/zoxide"
+          ".local/share/nix"
           ".local/share/nvim"
           ".local/share/krita"
           ".local/state/wireplumber"

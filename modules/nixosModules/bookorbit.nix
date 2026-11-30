@@ -15,6 +15,12 @@
         restartUnits = ["bookorbit.service" "bookorbit-migrate.service"];
       };
 
+      systemd.tmpfiles.settings.bookorbit."/srv/data/bookorbit".d = {
+        user = "bookorbit";
+        group = "bookorbit";
+        mode = "0750";
+      };
+
       services.bookorbit = {
         enable = true;
         package = pkgs.unstable.bookorbit;
@@ -41,7 +47,7 @@
         };
       };
 
-      borgbackup.sourcePaths = ["/var/lib/bookorbit/"];
+      borgbackup.sourcePaths = ["/var/lib/bookorbit/" "/srv/data/bookorbit/"];
     };
   };
 }
