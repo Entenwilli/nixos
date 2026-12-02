@@ -53,6 +53,7 @@ in {
         allowUnfree = true;
         permittedInsecurePackages = [
           "electron-41.10.7"
+          "firefox-esr-140-bin-unwrapped-140.17.0esr"
         ];
       };
     };

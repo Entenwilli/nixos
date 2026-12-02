@@ -11,7 +11,8 @@
     config = lib.mkIf config.office.enable {
       home.packages = with pkgs; [
         thunderbird
-        obsidian
+        # FIXME: Switch to Electron 45 when obsidian supports it
+        (obsidian.override {electron = electron_43;})
         pympress
       ];
     };

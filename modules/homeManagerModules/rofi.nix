@@ -26,12 +26,13 @@
       programs.rofi = {
         enable = true;
         package = pkgs.rofi;
-        font = "FiraCode Nerd Font 15";
-        terminal = "${pkgs.kitty}/bin/kitty";
         plugins = with pkgs; [
           rofi-calc
         ];
-        extraConfig = {
+
+        settings = {
+          font = "FiraCode Nerd Font 15";
+          terminal = "${pkgs.kitty}/bin/kitty";
           modi = "window,run,drun";
           show-icons = true;
           display-drun = " ";

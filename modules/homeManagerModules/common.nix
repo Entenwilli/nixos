@@ -29,7 +29,6 @@
       self.homeManagerModules.impermanence
       self.homeManagerModules.languages
       self.homeManagerModules.media
-      self.homeManagerModules.obsidian
       self.homeManagerModules.office
       self.homeManagerModules.opencode
       self.homeManagerModules.password-manager

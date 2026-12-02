@@ -55,8 +55,7 @@
 
       home.persistence."/persistent".directories = lib.mkIf config.impermanence.enable [
         ".config/spotify"
-        ".cache/spotify/Storage"
-        ".cache/spotify/Default"
+        ".cache/spotify"
       ];
 
       xdg.desktopEntries.spotify = {

@@ -49,6 +49,7 @@
         allowUnfree = true;
         permittedInsecurePackages = [
           "electron-41.10.7"
+          "firefox-esr-140-bin-unwrapped-140.17.0esr"
         ];
       };
     };
@@ -73,7 +74,7 @@
     # NixOS Configuration
     nix.settings = {
       # Enable flakes and new 'nix' command
-      experimental-features = "nix-command flakes";
+      experimental-features = ["nix-command" "flakes"];
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 
@@ -128,7 +129,6 @@
     # Boot splash screen
     boot.consoleLogLevel = 0;
     boot.kernelParams = ["quiet" "systemd.show_status=auto" "rd.udev.log_level=0"];
-    boot.initrd.verbose = false;
     boot.plymouth = {
       enable = true;
       themePackages = with pkgs; [

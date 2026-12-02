@@ -42,7 +42,7 @@
 
       serviceConfig = {
         ExecStart = lib.getExe package;
-        restart = "on-failure";
+        Restart = "on-failure";
       };
 
       wantedBy = ["graphical-session.target"];
