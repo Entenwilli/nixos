@@ -49,12 +49,12 @@ in {
     }
     {
       match = {"@is-active" = true;};
-      opacity = 0.75;
+      opacity = 0.9;
       draw-border-with-background = false;
       background-effect = {blur = true;};
     }
     {
-      opacity = 0.6;
+      opacity = 0.8;
       draw-border-with-background = false;
       background-effect = {blur = true;};
     }
