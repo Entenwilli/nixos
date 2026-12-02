@@ -42,6 +42,7 @@
       self.nixosModules.borgbackup
       self.nixosModules.binarycache
       self.nixosModules.homeassistant
+      self.nixosModules.languagetool
       self.nixosModules.minecraft
       self.nixosModules.grafana
       self.nixosModules.prometheus
@@ -73,6 +74,7 @@
     grafana.enable = true;
     prometheus.enable = true;
     minecraft.enable = true;
+    languagetool.enable = true;
 
     programs.ssh.startAgent = true;
     sops.defaultSopsFile = ../../secrets/nixos-server.yaml;
