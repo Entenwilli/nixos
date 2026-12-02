@@ -23,7 +23,7 @@
         serviceConfig = {
           Type = "simple";
           Environment = ["DISPLAY=:0"];
-          ExecStart = ''${pkgs.libnotify}/bin/notify-send -u ${urgency} -t 0 -i ${icon}${colorHint} -a "${title}" "${message}"'';
+          ExecStart = ''${pkgs.libnotify}/bin/notify-send -u ${urgency} -t 0 -i ${icon}${colorHint} -a "${title}" "${title}" "${message}"'';
         };
       };
     };
