@@ -19,6 +19,7 @@
         exitShellOnExit = true;
         settings = {
           theme = "catppuccin-macchiato";
+          on_quit = "quit";
           show_startup_tips = false;
         };
       };
