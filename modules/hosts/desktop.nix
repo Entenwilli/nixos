@@ -66,6 +66,7 @@
     };
     syncthing.certSecretName = "syncthing-desktop-cert";
     sops.secrets."syncthing-desktop-gui-password" = {
+      owner = config.syncthing.user;
       restartUnits = ["syncthing-init.service"];
     };
     syncthing.guiPasswordFile = config.sops.secrets."syncthing-desktop-gui-password".path;
