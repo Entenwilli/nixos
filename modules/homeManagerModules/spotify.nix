@@ -17,26 +17,6 @@
     };
 
     config = lib.mkIf config.spotify.enable {
-      sops.secrets."spotify-client-id" = {};
-
-      programs.spotify-player = {
-        enable = true;
-        settings = {
-          client_id_command = {
-            command = "${pkgs.coreutils}/bin/cat";
-            args = ["${config.sops.secrets."spotify-client-id".path}"];
-          };
-          device = {
-            name = "NixOS";
-            device_type = "computer";
-            bitrate = 320;
-            autoplay = false;
-          };
-          cover_img_width = 14;
-          cover_img_length = 32;
-        };
-      };
-
       programs.spicetify = {
         enable = true;
         theme = spicetifyPkgs.themes.catppuccin;
