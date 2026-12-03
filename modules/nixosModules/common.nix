@@ -109,6 +109,7 @@
     nixos-helper.enable = true;
 
     services.udisks2.enable = true;
+    services.gvfs.enable = true;
 
     programs.java = {
       enable = true;
@@ -281,7 +282,6 @@
     programs.ssh = {
       startAgent = true;
     };
-
 
     # Japanese IMEs
     i18n.inputMethod = {
