@@ -5,8 +5,6 @@
     lib,
     ...
   }: {
-    imports = ["${inputs.nixpkgs-unstable}/nixos/modules/services/web-apps/bookorbit.nix"];
-
     options.bookorbit.enable = lib.mkEnableOption "Enable bookorbit";
 
     config = lib.mkIf config.bookorbit.enable {

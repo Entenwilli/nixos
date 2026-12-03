@@ -28,6 +28,7 @@
       self.nixosModules.notifications
       self.nixosModules.obs
       self.nixosModules.openrgb
+      self.nixosModules.openssh
       # FIXME: ROCm GPU acceleration makes the build very slow
       #self.nixosModules.rocm
       self.nixosModules.secrets
@@ -281,7 +282,6 @@
       startAgent = true;
     };
 
-    services.openssh.enable = true;
 
     # Japanese IMEs
     i18n.inputMethod = {

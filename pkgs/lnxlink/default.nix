@@ -47,6 +47,16 @@ python3Packages.buildPythonApplication rec {
     waitress
   ];
 
+  # Upstream only verifies the broker certificate when a client certificate
+  # (mTLS) is configured; otherwise it uses CERT_NONE and disables hostname
+  # checks. Always verify, unless tls_allow_insecure is explicitly set.
+  postPatch = ''
+    substituteInPlace lnxlink/mqtt.py \
+      --replace-fail "cert_reqs = ssl.CERT_NONE" "cert_reqs = ssl.CERT_REQUIRED" \
+      --replace-fail "if ca_certs is None:" \
+        "if self.config[\"mqtt\"][\"auth\"].get(\"tls_allow_insecure\", False):"
+  '';
+
   passthru.updateScript = nix-update-script {
     attrPath = "lnxlink";
   };

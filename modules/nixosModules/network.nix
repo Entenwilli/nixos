@@ -116,7 +116,7 @@
             };
             wifi-security = {
               auth-alg = "open";
-              key-mgmt = "wpa-psk";
+              key-mgmt = "sae";
               psk = "$home_psk";
             };
             ipv4 = {

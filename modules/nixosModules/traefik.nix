@@ -67,6 +67,17 @@
         };
 
         dynamicConfigOptions = {
+          tls.options.default = {
+            minVersion = "VersionTLS13";
+            curvePreferences = [
+              "X25519MLKEM768"
+              "SecP384r1MLKEM1024"
+              "SecP256r1MLKEM768"
+              "X25519"
+              "CurveP384"
+            ];
+          };
+
           http.routers.dashboard = {
             entryPoints = ["websecure"];
             rule = "Host(`traefik.fschwickerath.de`)";

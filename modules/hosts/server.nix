@@ -26,6 +26,7 @@
       self.nixosModules.server-disk
       self.nixosModules.server-network
       self.nixosModules.host-role
+      self.nixosModules.openssh
       self.nixosModules.adventurelog
       self.nixosModules.bookorbit
       self.nixosModules.shiori
@@ -80,7 +81,10 @@
     sops.defaultSopsFile = ../../secrets/nixos-server.yaml;
     sops.defaultSopsFormat = "yaml";
 
-    sops.age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    # Hybrid post-quantum age identity only; the SSH host key is no longer a
+    # sops recipient (an empty list also disables sops-nix's default import).
+    sops.age.sshKeyPaths = [];
+    sops.age.keyFile = "/var/lib/sops-nix/key.txt";
 
     nix.settings.max-jobs = 4;
 
@@ -138,8 +142,6 @@
     programs.fish.enable = true;
     users.defaultUserShell = pkgs.fish;
     documentation.man.cache.enable = false;
-
-    services.openssh.enable = true;
 
     environment.systemPackages = with pkgs; [
       packwiz

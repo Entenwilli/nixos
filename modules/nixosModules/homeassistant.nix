@@ -24,7 +24,11 @@
         }
       ];
     };
-    networking.firewall.allowedTCPPorts = [1883];
+    # Plain MQTT (1883) is only reachable locally (Home Assistant, Traefik).
+    # Remote clients use MQTT over TLS on 8883, terminated by Traefik.
+    networking.firewall.allowedTCPPorts = [8883];
+
+    services.traefik.staticConfigOptions.entryPoints.mqtts.address = ":8883";
 
     services.home-assistant = {
       enable = true;
@@ -58,7 +62,6 @@
         "dwd_weather_warnings"
       ];
       configWritable = true;
-      openFirewall = true;
     };
 
     services.traefik.dynamicConfigOptions = {
@@ -74,6 +77,22 @@
           service = "homeassistantService";
           tls.certResolver = "resolver";
           middlewares = ["chainNoAuth"];
+        };
+      };
+
+      # MQTT over TLS: reuses the ACME certificate of the Home Assistant host
+      # and the default TLS options (TLS 1.3, post-quantum hybrid key exchange).
+      tcp = {
+        services.mqttService.loadBalancer.servers = [
+          {
+            address = "127.0.0.1:1883";
+          }
+        ];
+        routers.mqttRouter = {
+          entryPoints = ["mqtts"];
+          rule = "HostSNI(`homeassistant.fschwickerath.de`)";
+          service = "mqttService";
+          tls.certResolver = "resolver";
         };
       };
     };
