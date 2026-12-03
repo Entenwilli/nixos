@@ -45,6 +45,7 @@
       self.nixosModules.homeassistant
       self.nixosModules.languagetool
       self.nixosModules.minecraft
+      self.nixosModules.minecraft-manager
       self.nixosModules.grafana
       self.nixosModules.prometheus
     ];
@@ -75,6 +76,13 @@
     grafana.enable = true;
     prometheus.enable = true;
     minecraft.enable = true;
+    minecraft.manager = {
+      enable = true;
+      authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB4DXCEMhPOGMpjz6sXGlm6O3MHpapnI3vIXALOMOhO1 minecraft-manager"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3jshF9A5qT7efeZBHTzRwWQULeIQBPdgOgh1pbFd0k felix@fschwickerath.de"
+      ];
+    };
     languagetool.enable = true;
 
     programs.ssh.startAgent = true;
