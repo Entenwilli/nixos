@@ -59,6 +59,7 @@
         default = {
           "felix-phone" = {id = "NOGRX5K-UGF5USB-E6R54VA-4AIVMGQ-6GSNJMX-7G4ATT2-UZ23Z4D-2OWW3QG";};
           "felix-laptop" = {id = "LNJ37Z6-XJ5IZTK-OTM27G5-V5LJXUY-NXFUDIL-VZJQGOY-HPZCTZU-SSVSSQ3";};
+          "felix-ebook" = {id = "BLJTI6P-OPTKE2H-QEJWYN3-KTLDOAJ-BDU7IRL-GVFASYI-YWJN7GF-6WWFRAA";};
           "fschwickerath" = {id = "JVQMQ4E-2EGCFM2-CTHAVBR-SK3E3I7-YY6Q5RW-3MQJNPM-Q5IFWWN-I6OIUQI";};
         };
         description = "Syncthing devices known to this host (services.syncthing.settings.devices).";
@@ -87,6 +88,11 @@
             path = "/home/felix/music/";
             id = "Musik";
             devices = felix-devices;
+          };
+          "EReader" = {
+            path = "/home/felix/ereader/";
+            id = "EReader";
+            devices = felix-devices ++ ["felix-ebook"];
           };
         };
         description = "Syncthing folders for this host (services.syncthing.settings.folders).";

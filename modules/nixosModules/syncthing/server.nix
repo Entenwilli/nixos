@@ -28,6 +28,7 @@
           "felix-phone" = {id = "NOGRX5K-UGF5USB-E6R54VA-4AIVMGQ-6GSNJMX-7G4ATT2-UZ23Z4D-2OWW3QG";};
           "felix-laptop" = {id = "LNJ37Z6-XJ5IZTK-OTM27G5-V5LJXUY-NXFUDIL-VZJQGOY-HPZCTZU-SSVSSQ3";};
           "felix-desktop" = {id = "6HPI2LL-UJQHJJF-HITCUNM-RY44X72-3YN3MMH-VH6GAJH-SGXVSN6-PWRSTAG";};
+          "felix-ebook" = {id = "BLJTI6P-OPTKE2H-QEJWYN3-KTLDOAJ-BDU7IRL-GVFASYI-YWJN7GF-6WWFRAA";};
         };
         folders = let
           felix-devices = ["felix-phone" "felix-laptop" "felix-desktop"];
@@ -53,6 +54,12 @@
             id = "Musik";
             devices = felix-devices;
           };
+          "EReader" = {
+            path = "/var/lib/syncthing/EReader/";
+            id = "EReader";
+            devices = felix-devices ++ ["felix-ebook"];
+          };
+
           "parent-passwords" = {
             path = "/var/lib/syncthing/parent-passwords/";
             id = "m6gty-cl2jf";
