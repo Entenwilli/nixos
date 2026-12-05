@@ -79,6 +79,7 @@
           ".local/share/direnv"
 
           ".claude"
+          ".config/Claude"
 
           ".config/entenshell"
 
