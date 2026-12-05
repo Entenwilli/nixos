@@ -1,4 +1,8 @@
-{inputs, ...}: let
+{
+  inputs,
+  lib,
+  ...
+}: let
   overlays = {
     additions = final: prev:
       import ../pkgs {
@@ -30,6 +34,35 @@
           hash = "sha256-59ICaBt2v06AdcZQET8bFa4a9HCkhU1ubDzGXIwi8YQ=";
         };
       });
+    };
+
+    chromium-flags = final: prev: let
+      flags = lib.concatStringsSep " " final.chromiumFlags;
+      withFlags = pkg: pkg.override {commandLineArgs = flags;};
+      wrapWithFlags = pkg: bin:
+        final.symlinkJoin {
+          inherit (pkg) name meta;
+          paths = [pkg];
+          nativeBuildInputs = [final.makeWrapper];
+          postBuild = ''
+            wrapProgram $out/bin/${bin} --add-flags ${lib.escapeShellArg flags}
+          '';
+        };
+    in {
+      chromiumFlags = [
+        "--password-store=gnome-libsecret"
+      ];
+
+      claude-desktop = withFlags prev.claude-desktop;
+      obsidian = withFlags prev.obsidian;
+      element-desktop = wrapWithFlags prev.element-desktop "element-desktop";
+      solidtime-desktop = wrapWithFlags prev.solidtime-desktop "solidtime-desktop";
+
+      unstable =
+        prev.unstable
+        // {
+          vesktop = wrapWithFlags prev.unstable.vesktop "vesktop";
+        };
     };
 
     unstable-packages = final: _prev: {

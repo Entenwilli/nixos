@@ -22,6 +22,7 @@
 
       programs.helium = {
         enable = true;
+        flags = pkgs.chromiumFlags;
         policies = {
           "BrowserSignin" = 0;
           "PasswordManagerEnabled" = false;

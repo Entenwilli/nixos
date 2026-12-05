@@ -34,6 +34,7 @@
   pipewire,
   systemd,
   xdg-utils,
+  commandLineArgs ? "",
 }:
 stdenv.mkDerivation rec {
   pname = "claude-desktop";
@@ -102,7 +103,8 @@ stdenv.mkDerivation rec {
       "''${gappsWrapperArgs[@]}" \
       --set CHROME_DEVEL_SANDBOX "$out/lib/claude-desktop/chrome-sandbox" \
       --suffix PATH : ${lib.makeBinPath [xdg-utils]} \
-      --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations}}"
+      --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations}}" \
+      --add-flags ${lib.escapeShellArg commandLineArgs}
 
     install -Dm644 $out/lib/claude-desktop/resources/linux-mime/com.anthropic.Claude.xml \
       $out/share/mime/packages/com.anthropic.Claude.xml

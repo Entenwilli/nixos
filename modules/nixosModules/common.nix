@@ -44,6 +44,7 @@
         self.overlays.additions
         self.overlays.modifications
         self.overlays.unstable-packages
+        self.overlays.chromium-flags
         inputs.nur.overlays.default
       ];
       config = {
