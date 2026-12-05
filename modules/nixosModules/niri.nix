@@ -7,6 +7,8 @@
 
     services.gnome.gnome-keyring.enable = lib.mkForce false;
 
+    xdg.portal.config.niri."org.freedesktop.impl.portal.Secret" = lib.mkForce "none";
+
     environment.systemPackages = with pkgs; [
       unstable.xwayland-satellite
     ];
