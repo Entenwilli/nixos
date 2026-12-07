@@ -31,10 +31,6 @@
     boot.kernelModules = ["kvm-amd" "ntsync" "v4l2loopback"];
     boot.kernelPackages = pkgs.linuxPackagesFor pkgs.linux_zen;
 
-    fileSystems."/steam-library" = {
-      device = "/dev/disk/by-uuid/def7cbb4-3114-48ad-8060-d28fd5046e1a";
-      fsType = "btrfs";
-    };
     fileSystems."/media" = {
       device = "/dev/disk/by-uuid/e25d4296-b173-479b-8e48-78fa4d5837fc";
       fsType = "btrfs";

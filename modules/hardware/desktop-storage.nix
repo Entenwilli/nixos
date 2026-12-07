@@ -120,6 +120,12 @@
       options = ["fmask=0077" "dmask=0077"];
     };
 
+    fileSystems."/steam-library" = {
+      device = cryptDevice;
+      fsType = "btrfs";
+      options = ["subvol=steam"] ++ btrfsOpts;
+    };
+
     fileSystems."/games" = {
       device = "/dev/mapper/games";
       fsType = "btrfs";
