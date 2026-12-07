@@ -24,6 +24,7 @@
   }: {
     imports = [
       self.nixosModules.desktop-hardware
+      self.nixosModules.desktop-storage
       self.nixosModules.common
       self.nixosModules.llama
     ];

@@ -10,6 +10,22 @@
     };
 
     config = lib.mkIf config.impermanence.enable {
+      xdg.userDirs = let
+        home = config.home.homeDirectory;
+      in {
+        enable = true;
+        setSessionVariables = false;
+        desktop = home;
+        documents = "${home}/documents";
+        download = "${home}/downloads";
+        music = "${home}/music";
+        pictures = "${home}/pictures";
+        projects = "${home}/development";
+        publicShare = home;
+        templates = home;
+        videos = home;
+      };
+
       home.persistence."/persistent" = {
         hideMounts = true;
         directories = [
@@ -88,7 +104,6 @@
         files = [
           ".claude.json"
           "start-webcam"
-          ".config/user-dirs.dirs"
           ".config/gtk-3.0/bookmarks"
           ".local/share/applications/clipstudio.desktop"
           ".local/share/applications/clipstudiopaint.desktop"
