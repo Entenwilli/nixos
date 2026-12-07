@@ -1,13 +1,13 @@
 name = "Immersive Horse Riding"
-filename = "immersive_horse_riding-1.21.1-NeoForge-1.0.0.jar"
+filename = "immersive_horse_riding-1.21.1-NeoForge-2.0.0.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/MmgRSJ2v/versions/E1Izz134/immersive_horse_riding-1.21.1-NeoForge-1.0.0.jar"
+url = "https://cdn.modrinth.com/data/MmgRSJ2v/versions/rcJgfwkc/immersive_horse_riding-1.21.1-NeoForge-2.0.0.jar"
 hash-format = "sha512"
-hash = "724ee0da9e2211a32a86e6058690952c1a0ac8970505eebf72ed15e40ff4054354bea9af4cc2fd9bbafa1bf4b1c5f9f0a0b0d7b5924f075c49acfed4e90084d0"
+hash = "2c7bc14c6923a6b95f59d291b5527d06c85f365e0979e50fcf75c2df8530e27427f73eaea4f8b0c8eedec65588f2ad49a256089476bf7afa43e3959cca2b217c"
 
 [update]
 [update.modrinth]
 mod-id = "MmgRSJ2v"
-version = "E1Izz134"
+version = "rcJgfwkc"

@@ -1,0 +1,13 @@
+name = "Wild west structures"
+filename = "wws_port-2.3.0-neoforge-1.21.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/9mHSYKqh/versions/czzegCsW/wws_port-2.3.0-neoforge-1.21.1.jar"
+hash-format = "sha512"
+hash = "20e5be14ac3840fb97d510dde33f23a8032510e0b3dfdcc25b2988eed333256f8fe43bb28bba20f4dc9cb17fb47d0865c95dd6f610220f218e9b13259ba61cdc"
+
+[update]
+[update.modrinth]
+mod-id = "9mHSYKqh"
+version = "czzegCsW"

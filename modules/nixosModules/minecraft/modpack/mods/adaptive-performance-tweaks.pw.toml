@@ -1,0 +1,13 @@
+name = "Adaptive Performance Tweaks"
+filename = "adaptive_performance_tweaks-neoforge-1.21.1-12.10.0.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/kLawTYXp/versions/j305BcJG/adaptive_performance_tweaks-neoforge-1.21.1-12.10.0.jar"
+hash-format = "sha512"
+hash = "4af03da80043aae63f8fc6105167a65fecb171746abfce63a76180f0c998869ee9e7f4839ef0ba14235969beb4f3e25173718961a58c6cabf213bba4d8e0cb75"
+
+[update]
+[update.modrinth]
+mod-id = "kLawTYXp"
+version = "j305BcJG"
