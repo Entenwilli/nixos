@@ -19,6 +19,14 @@
       };
     };
 
+    xdg.mimeApps = {
+      enable = true;
+      defaultApplications = {
+        "video/matroska" = "mpv.desktop";
+        "video/x-matroska" = "mpv.desktop";
+      };
+    };
+
     xdg.configFile."mpv/mpv.conf".text = ''
       profile=gpu-hq
       gpu-context=wayland
