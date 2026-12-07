@@ -1,13 +1,13 @@
 name = "Fowl Play"
-filename = "fowlplay-1.1.2+1.21.1-neoforge.jar"
+filename = "fowlplay-1.2.4+1.21.1-neoforge.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/WpXfePbg/versions/F8PYwXS5/fowlplay-1.1.2%2B1.21.1-neoforge.jar"
+url = "https://cdn.modrinth.com/data/WpXfePbg/versions/AYohpwY8/fowlplay-1.2.4%2B1.21.1-neoforge.jar"
 hash-format = "sha512"
-hash = "b3b1bdbd9a45be786da68c6a84e06d75fec7456950fa03c53a8e97823103759447cb926a1e2719fd8432eb8833f4d0a929f65e53eace8c2e6ef777bfb57e8a1a"
+hash = "48294cbb67564f4c6723596f223c5b0798c8323b1611396485b4377494cb745ba5eb1ac5d6075457b74e30a16c0d1667517a23e0a73934ca355152dcedc43982"
 
 [update]
 [update.modrinth]
 mod-id = "WpXfePbg"
-version = "F8PYwXS5"
+version = "AYohpwY8"

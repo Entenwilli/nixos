@@ -1,0 +1,13 @@
+name = "Traveler's Backpack Simple Upgrading"
+filename = "travelersbackpacksimpleupgrading-neoforge-1.21.1-1.0.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/XZkTbOIE/versions/dpbbdOqg/travelersbackpacksimpleupgrading-neoforge-1.21.1-1.0.1.jar"
+hash-format = "sha512"
+hash = "a72aa636b6cb2ce0ac002e454e374f4692844edbc75e48bb59322450e2d63f3ab3ca74100ba5584fbbec9d2a1d7d0565b310350e1c34d324b79364318b0bade7"
+
+[update]
+[update.modrinth]
+mod-id = "XZkTbOIE"
+version = "dpbbdOqg"

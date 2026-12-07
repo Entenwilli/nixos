@@ -1,13 +1,13 @@
 name = "Haunted Harvest"
-filename = "hauntedharvest-1.21-3.3.9-neoforge.jar"
+filename = "hauntedharvest-1.21-3.5.2-neoforge.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/a378ICDH/versions/W3GQrLju/hauntedharvest-1.21-3.3.9-neoforge.jar"
+url = "https://cdn.modrinth.com/data/a378ICDH/versions/pE6k4oU8/hauntedharvest-1.21-3.5.2-neoforge.jar"
 hash-format = "sha512"
-hash = "11633f727f9dee8a4d6750c2108486851ee51d25b870e754620194c9a5adfda4b99956206a4e4be2c33ecc54064605f501aa25b9585087cffcee57ba7068e8e5"
+hash = "bc19cebea628264f8053704ad95cb351e7abbc05dd66da6b76d0a680867516f25649da276a1e8002aa38912e9c8c823d33712b5371fd72c74213c4a8d525837d"
 
 [update]
 [update.modrinth]
 mod-id = "a378ICDH"
-version = "W3GQrLju"
+version = "pE6k4oU8"

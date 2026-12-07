@@ -1,13 +1,13 @@
 name = "Puzzles Lib"
-filename = "PuzzlesLib-v21.1.50-1.21.1-NeoForge.jar"
+filename = "puzzleslib-v21.1.66-mc1.21.1+neoforge.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/QAGBst4M/versions/T8ql5y0R/PuzzlesLib-v21.1.50-1.21.1-NeoForge.jar"
+url = "https://cdn.modrinth.com/data/QAGBst4M/versions/kmN5PWk9/puzzleslib-v21.1.66-mc1.21.1%2Bneoforge.jar"
 hash-format = "sha512"
-hash = "44c9f2cc6ff1f106667432f0b3d2e049d60236dc048fcbc73863ade72fc41d04cb29b28e6949b6a960e18ebb9172083423bfd4bd4221afc23ebde60d0d53f092"
+hash = "d265016586d39d7e0ac63b064fcad6fd64df79ce885ae81aa1d7a51ba32b4c6849c4b3021b563667eb392599512fe193adfa52b40d99a101ab411dd0b5c5d484"
 
 [update]
 [update.modrinth]
 mod-id = "QAGBst4M"
-version = "T8ql5y0R"
+version = "kmN5PWk9"

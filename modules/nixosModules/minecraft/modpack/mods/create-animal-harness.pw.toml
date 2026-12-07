@@ -1,0 +1,13 @@
+name = "Create Animal Harness"
+filename = "create-animal-harness-0.2.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ba46e4544b32560ab681d296d3e5b11d9414f951"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10049641
+project-id = 1837400

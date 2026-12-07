@@ -1,0 +1,13 @@
+name = "Minimal Structures (Mingen)"
+filename = "mingen-7.3.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/FyLFHdlz/versions/YmgcHoy3/mingen-7.3.jar"
+hash-format = "sha512"
+hash = "06a143a8e400a86d62c8192e7807c2e0d82a6b21826a69c699eb5e9bff52ceb9de9bbdd87b40eff79a23ad5ee0eb37426eb6be2e6eec9cdd6232c9f2df15b2c1"
+
+[update]
+[update.modrinth]
+mod-id = "FyLFHdlz"
+version = "YmgcHoy3"

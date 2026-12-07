@@ -1,13 +1,13 @@
 name = "AutoModpack"
-filename = "automodpack-mc1.21.1-neoforge-4.0.5.jar"
+filename = "automodpack-5.0.0-rc.7.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/k68glP2e/versions/ET2mE920/automodpack-mc1.21.1-neoforge-4.0.5.jar"
+url = "https://cdn.modrinth.com/data/k68glP2e/versions/s49Ma0rZ/automodpack-5.0.0-rc.7.jar"
 hash-format = "sha512"
-hash = "b0df055ffe4b9549a2e7f1e29764b1ef19b5a0a88b57e62c73a9ddc358010fbf1f2436876c57aedc97f65805066e3bd86e6a51bcf9618a7fee5fec0eb3fe4b7f"
+hash = "29aeedfac5b4dec1f62d4ccba574c34aaccbe0f5b7be81c4a046c8c59b77eff9207c99d4dda372df753bb19fe1bc5479d8cc9186f6737b83c97cae92445f9ff1"
 
 [update]
 [update.modrinth]
 mod-id = "k68glP2e"
-version = "ET2mE920"
+version = "s49Ma0rZ"

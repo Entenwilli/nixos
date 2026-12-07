@@ -1,0 +1,13 @@
+name = "Hoffen's Minimal Armor"
+filename = "hoffens_minimal_armor_v1.zip"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/smyCeyp4/versions/DwlIPEU7/hoffens_minimal_armor_v1.zip"
+hash-format = "sha512"
+hash = "3b0ae40a540adfa0d3fe32f95d9ab946c09317a0cd3fad5c3e152ad4f0dd56973cacabe881af7a0d4397baa286a9061eee97165d5030aebcbf31ab7a77b7fd1b"
+
+[update]
+[update.modrinth]
+mod-id = "smyCeyp4"
+version = "DwlIPEU7"

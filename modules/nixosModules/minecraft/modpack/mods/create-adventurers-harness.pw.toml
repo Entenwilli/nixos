@@ -1,0 +1,13 @@
+name = "Create: Adventurer's Harness"
+filename = "create_adventurers_harness-1.2-NeoForge-1.21.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "f77862ecd1e19d77e0bfe7207591d400636859a4"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9846988
+project-id = 1780307

@@ -1,0 +1,13 @@
+name = "Simple Corpse"
+filename = "simplecorpse-1.21.1-1.9.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/l2IanFwi/versions/SvVoXyMO/simplecorpse-1.21.1-1.9.1.jar"
+hash-format = "sha512"
+hash = "68d49418a61bb15a2d4566ea6314261098ffd7802806ea1fa076bc2c50e756613a9a4592ec7706953d750fa9bed329deed7a30d336349d46eb4f475d04c294ab"
+
+[update]
+[update.modrinth]
+mod-id = "l2IanFwi"
+version = "SvVoXyMO"
