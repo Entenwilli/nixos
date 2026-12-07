@@ -25,6 +25,7 @@
     imports = [
       self.nixosModules.desktop-hardware
       self.nixosModules.desktop-storage
+      self.nixosModules.secure-boot
       self.nixosModules.common
       self.nixosModules.llama
     ];
@@ -55,6 +56,9 @@
 
     # Enable virtualization
     virtualization.enable = true;
+
+    # Enable secure boot
+    secureBoot.enable = true;
 
     # Setup syncthing
     syncthing.enable = true;

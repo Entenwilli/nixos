@@ -16,6 +16,7 @@
       device = "/dev/disk/by-partlabel/system-crypt";
       allowDiscards = true;
       bypassWorkqueues = true;
+      crypttabExtraOpts = ["tpm2-device=auto"];
     };
 
     environment.etc.crypttab.text = ''
