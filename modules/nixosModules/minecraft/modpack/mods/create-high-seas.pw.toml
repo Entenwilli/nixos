@@ -1,0 +1,15 @@
+name = "Create-High-Seas"
+filename = "highseas-0.2.2.jar"
+side = "both"
+
+[download]
+url = "https://github.com/bro-is-kaneuss/Create-High-Seas/releases/download/v0.2.2/highseas-0.2.2.jar"
+hash-format = "sha256"
+hash = "f5285fdc00ec71b7473acdc9099ea93387019f9c0a243a7da98b076d1d672941"
+
+[update]
+[update.github]
+branch = "master"
+regex = "^.+(?<!-api|-dev|-dev-preshadow|-sources)\\.jar$"
+slug = "bro-is-kaneuss/Create-High-Seas"
+tag = "v0.2.2"
