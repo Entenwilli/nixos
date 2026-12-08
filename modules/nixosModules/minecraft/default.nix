@@ -22,7 +22,7 @@
     modpack = pkgs.fetchPackwizModpack {
       src = modpackSrc;
       side = "both";
-      packHash = "sha256-3u1tH3IPw8kkN7fueVQDdGFh8TVvIlHoDHn/G96R36Y=";
+      packHash = "sha256-9oeaPLc5YJbmBWLS5e7DwJsPcA5BAq3d0NSU8BrfOjk=";
     };
   in {
     options.minecraft.enable = lib.mkEnableOption "Enable minecraft";
