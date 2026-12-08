@@ -22,6 +22,28 @@
 
       systemd.tmpfiles.rules = ["d /.snapshots 0700 root root -"];
 
+      sops.secrets."ntfy-borg-alerts-env" = {};
+
+      systemd.services.borgbackup-job-backup.onFailure = ["borgbackup-notify-failure.service"];
+      systemd.services.borgbackup-notify-failure = {
+        description = "Notify via ntfy about failed borg backup";
+        serviceConfig = {
+          Type = "oneshot";
+          EnvironmentFile = config.sops.secrets."ntfy-borg-alerts-env".path;
+        };
+        script = ''
+          ${pkgs.systemd}/bin/journalctl -u borgbackup-job-backup.service \
+            --invocation=0 -n 10 --no-pager -o cat \
+            | ${pkgs.curl}/bin/curl -fsS --retry 3 \
+              -H "Authorization: Bearer $NTFY_TOKEN" \
+              -H "Title: Borg backup failed on ${config.networking.hostName}" \
+              -H "Priority: high" \
+              -H "Tags: warning,floppy_disk" \
+              --data-binary @- \
+              http://127.0.0.1:28982/server-backups
+        '';
+      };
+
       services.borgbackup.jobs.backup = {
         doInit = true;
         repo = "ssh://u543537@u543537.your-storagebox.de:23/./backups/NixOSServer";
