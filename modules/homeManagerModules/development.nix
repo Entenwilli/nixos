@@ -20,12 +20,12 @@
         valgrind
         bacon
         clippy
-        jetbrains.rust-rover
+        rust-rover
         texliveFull
         cargo
         rustc
         openjdk17
-        jetbrains.idea
+        intellij-idea
         neovide
         claude-code
       ];
