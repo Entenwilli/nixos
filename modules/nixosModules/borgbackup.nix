@@ -20,6 +20,8 @@
     config = lib.mkIf config.borgbackup.enable {
       borgbackup.sourcePaths = ["/root" "/home/felix/"];
 
+      systemd.tmpfiles.rules = ["d /.snapshots 0700 root root -"];
+
       services.borgbackup.jobs.backup = {
         doInit = true;
         repo = "ssh://u543537@u543537.your-storagebox.de:23/./backups/NixOSServer";
@@ -37,13 +39,13 @@
           daily = 7;
           monthly = -1;
         };
+        readWritePaths = ["/.snapshots"];
         paths = map (p: "/.snapshots/borg-pre" + p) config.borgbackup.sourcePaths;
         extraArgs = ["--debug" "--verbose"];
         preHook = ''
           if [ -d /.snapshots/borg-pre ]; then
             ${pkgs.btrfs-progs}/bin/btrfs subvolume delete /.snapshots/borg-pre
           fi
-          mkdir -p /.snapshots
           ${pkgs.btrfs-progs}/bin/btrfs subvolume snapshot -r / /.snapshots/borg-pre
         '';
         postHook = ''
