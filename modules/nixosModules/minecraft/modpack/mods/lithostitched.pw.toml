@@ -1,6 +1,7 @@
 name = "Lithostitched"
 filename = "lithostitched-1.8.1-neoforge-21.1.jar"
 side = "both"
+pin = true
 
 [download]
 url = "https://cdn.modrinth.com/data/XaDC71GB/versions/cZu4cHY3/lithostitched-1.8.1-neoforge-21.1.jar"
