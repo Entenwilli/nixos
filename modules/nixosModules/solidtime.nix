@@ -111,7 +111,7 @@
           "PASSPORT_PUBLIC_KEY" = "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAqGzRZVIlGAU6Fn6T01a2\nvX2UovEQP5zXFBLtlgnrkR0SFx56IqSDYom+snpPPPk5A/sjB9hlQv3sJ9Moev2I\nUc68ZZrwK9oRBXArYCYUnDbA3sxxqH0yCcABkDUB1B/BjmkR8wUlDxVlG8sczYC6\nY5hqrH4IlZfjulp/MiczmTFJ7pFIH5FoHTJRVx0oWc4O4OInK8DmwuXGyL0gqPJy\n4Kho8/9/txXU0VZYmkaVuqdp5QKCX+NAohJbt+pZBdowVUMFC8qt/0S4F9ueziO3\nMEs6vASRlWeyN7OvwwyZw8HMRnBQikxCxmUBhpvSfnqu1723tzUsz36fodG6gjAt\nvikNerkwZ3BGivv8a1rdaS/3sUJa6CmYtHXWvNXWYNZpEgko4ZxyyL6kabYs2vua\ny/QNaGlqGkQrqsnTtGEhneqRW3maTvOyy9wFgtGNFxe/eq88kYPsYJCjbIWBvuZ/\nrIMXViqfEkDNxB+p7021f8v5W5MV5vur8aV1BRO/bXxh8qCn7frLF61x0wkYzJt4\njc95u/46uAdb6lNYQAbupWdzJV7Tlp/Tfru9YiJ4RfKC7xwg8tScNHwLDBhlf2DT\nkUrzM1DnjGBKfO5RchGJah+15l+xJOwQQmeJIsElL4yLkh3w+u4VkEdkCAOlWtDf\nHJLwxGT4hwjIm6glyHoJxP0CAwEAAQ==\n-----END PUBLIC KEY-----";
           "PUBLIC_FILESYSTEM_DISK" = "public";
           "QUEUE_CONNECTION" = "database";
-          "SUPER_ADMINS" = "";
+          "SUPER_ADMINS" = "felix.schwickerath@t-online.de";
           "TRUSTED_PROXIES" = "0.0.0.0/0,2000:0:0:0:0:0:0:0/3";
         };
         environmentFiles = [config.sops.secrets."solidtime-env".path];
