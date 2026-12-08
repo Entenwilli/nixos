@@ -29,6 +29,7 @@
       self.homeManagerModules.impermanence
       self.homeManagerModules.languages
       self.homeManagerModules.media
+      self.homeManagerModules.ntfy-client
       self.homeManagerModules.office
       self.homeManagerModules.opencode
       self.homeManagerModules.password-manager
@@ -76,6 +77,10 @@
 
     # Enable sunsetr
     sunsetr.enable = true;
+
+    # Enable ntfy desktop notifications
+    ntfy-client.enable = true;
+    ntfy-client.tokenSecret = "ntfy-client-token";
 
     # Enable zathura
     zathura.enable = true;
