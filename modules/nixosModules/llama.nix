@@ -10,6 +10,28 @@
     ...
   }: let
     modelsPreset = {
+      "Qwen4 35B-A3B" = {
+        np = 1;
+        hf = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
+        alias = "Qwen 4";
+        n-cpu-moe = 16;
+        spec-type = "draft-mtp";
+        spec-draft-n-max = 2;
+        flash-attn = "on";
+        cache-type-k = "q8_0";
+        cache-type-v = "q8_0";
+        models-max = 1;
+        load-mode = "mmap";
+        lazy-mode = "on";
+        ot = "per_layer_token_embd=CPU";
+        sleep-idle-seconds = 900;
+        ctx-size = 65536;
+        temp = 1.0;
+        top-p = 0.95;
+        top-k = 20;
+        min-p = 0.0;
+        fit-target = 256;
+      };
       "Qwen3.8-27B Speed" = {
         np = 1;
         fit = "on";
@@ -108,7 +130,7 @@
 
       services.llama-cpp = {
         enable = true;
-        package = pkgs.llama-cpp-vulkan.overrideAttrs (oldAttrs: {
+        package = pkgs.unstable.llama-cpp-vulkan.overrideAttrs (oldAttrs: {
           cmakeFlags =
             (lib.filter (flag: !(lib.strings.hasInfix "GGML_NATIVE" flag)) oldAttrs.cmakeFlags)
             ++ [
