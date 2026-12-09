@@ -25,7 +25,7 @@
         lazy-mode = "on";
         ot = "per_layer_token_embd=CPU";
         sleep-idle-seconds = 900;
-        ctx-size = 65536;
+        ctx-size = 98304;
         temp = 1.0;
         top-p = 0.95;
         top-k = 20;
