@@ -32,7 +32,7 @@
 in
   stdenv.mkDerivation rec {
     name = "eclipse-dfa";
-    version = "5.1.0-nightly-19.11.2026";
+    version = "5.1.0-nightly-09.12.2026";
     desktopItem = makeDesktopItem {
       name = "DataFlowAnalysis";
       exec = "env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 DataFlowAnalysisBench";
@@ -45,7 +45,7 @@ in
 
     src = fetchurl {
       url = artifactUrl;
-      hash = "sha256-m9SH+kdhf4mgexWo/0xULd9SN/1Ay2LfDgKuYZizXWc=";
+      hash = "sha256-7i5WEPho5HwYgoSq7CvgQQvO1nkLR/l9oEULjZYiuUo=";
     };
 
     nativeBuildInputs = [makeWrapper perl];
