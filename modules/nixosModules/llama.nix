@@ -9,29 +9,39 @@
     config,
     ...
   }: let
+    qwen4 = {
+      np = 1;
+      hf = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
+      alias = "Qwen 4";
+      n-cpu-moe = 16;
+      spec-type = "draft-mtp";
+      spec-draft-n-max = 2;
+      flash-attn = "on";
+      cache-type-k = "q8_0";
+      cache-type-v = "q8_0";
+      models-max = 1;
+      load-mode = "mmap";
+      lazy-mode = "on";
+      ot = "per_layer_token_embd=CPU";
+      sleep-idle-seconds = 900;
+      ctx-size = 98304;
+      temp = 1.0;
+      top-p = 0.95;
+      top-k = 20;
+      min-p = 0.0;
+      fit-target = 256;
+    };
     modelsPreset = {
-      "Qwen4 35B-A3B" = {
-        np = 1;
-        hf = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
-        alias = "Qwen 4";
-        n-cpu-moe = 16;
-        spec-type = "draft-mtp";
-        spec-draft-n-max = 2;
-        flash-attn = "on";
-        cache-type-k = "q8_0";
-        cache-type-v = "q8_0";
-        models-max = 1;
-        load-mode = "mmap";
-        lazy-mode = "on";
-        ot = "per_layer_token_embd=CPU";
-        sleep-idle-seconds = 900;
-        ctx-size = 98304;
-        temp = 1.0;
-        top-p = 0.95;
-        top-k = 20;
-        min-p = 0.0;
-        fit-target = 256;
-      };
+      "Qwen4 35B-A3B" = qwen4;
+      # 256k context: no MTP and more experts on the CPU to free VRAM for the KV cache.
+      # llama-fit-params projection: ~14.4 GiB VRAM (excl. desktop)
+      "Qwen4 35B-A3B Long" =
+        builtins.removeAttrs qwen4 ["spec-type" "spec-draft-n-max"]
+        // {
+          alias = "Qwen 4 Long";
+          n-cpu-moe = 20;
+          ctx-size = 262144;
+        };
       "Qwen3.8-27B Speed" = {
         np = 1;
         fit = "on";
