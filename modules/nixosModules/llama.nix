@@ -32,17 +32,15 @@
       fit-target = 256;
     };
     modelsPreset = {
-      "Qwen4 35B-A3B" = qwen4;
-      # 256k context: no MTP and more experts on the CPU to free VRAM for the KV cache.
-      # llama-fit-params projection: ~14.4 GiB VRAM (excl. desktop)
-      "Qwen4 35B-A3B Long" =
+      "Qwen4-35B-A3B" = qwen4;
+      "Qwen4-35B-A3B-Long" =
         builtins.removeAttrs qwen4 ["spec-type" "spec-draft-n-max"]
         // {
           alias = "Qwen 4 Long";
           n-cpu-moe = 20;
           ctx-size = 262144;
         };
-      "Qwen3.8-27B Speed" = {
+      "Qwen3.8-27B-Speed" = {
         np = 1;
         fit = "on";
         hf = "unsloth/Qwen3.8-27B-GGUF";
@@ -63,7 +61,7 @@
         parallel = 1;
         fit-target = 256;
       };
-      "Qwen3.8-27B Accuracy" = {
+      "Qwen3.8-27B-Accuracy" = {
         np = 1;
         fit = "on";
         hf = "unsloth/Qwen3.8-27B-GGUF";
@@ -104,6 +102,7 @@
         fit-target = 256;
       };
     };
+    searxngPort = 8888;
     modelsPresetFile = pkgs.writeText "llama-models.ini" (lib.generators.toINI {} modelsPreset);
   in {
     imports = [
@@ -121,7 +120,49 @@
         port = 8081;
         environment = {
           WEBUI_AUTH = "False";
+          ENABLE_WEB_SEARCH = "True";
+          WEB_SEARCH_ENGINE = "searxng";
+          SEARXNG_QUERY_URL = "http://127.0.0.1:${toString searxngPort}/search?q=<query>";
+          WEB_SEARCH_RESULT_COUNT = "5";
         };
+      };
+
+      services.searx = {
+        enable = true;
+        package = pkgs.searxng;
+        environmentFile = "/run/searx-secret/env";
+        settings = {
+          use_default_settings = true;
+          general.instance_name = "SearXNG (local)";
+          server = {
+            bind_address = "127.0.0.1";
+            port = searxngPort;
+            secret_key = "$SEARX_SECRET_KEY";
+            limiter = false;
+            public_instance = false;
+          };
+          # Open WebUI queries the JSON API.
+          search.formats = ["html" "json"];
+        };
+      };
+
+      systemd.services.searx-secret = {
+        description = "Generate SearXNG secret key";
+        before = ["searx-init.service" "searx.service"];
+        requiredBy = ["searx-init.service" "searx.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          RuntimeDirectory = "searx-secret";
+          RuntimeDirectoryMode = "0700";
+          RuntimeDirectoryPreserve = "yes";
+          UMask = "0077";
+        };
+        script = ''
+          if [ ! -s /run/searx-secret/env ]; then
+            echo "SEARX_SECRET_KEY=$(${pkgs.openssl}/bin/openssl rand -hex 32)" > /run/searx-secret/env
+          fi
+        '';
       };
       users.users.open-webui = {
         isSystemUser = true;

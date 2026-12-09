@@ -39,7 +39,7 @@
               name = "LLaMA Local";
               settings.baseURL = "http://127.0.0.1:8080/v1";
               models = {
-                "Qwen4 35B-A3B" = {
+                "Qwen4-35B-A3B" = {
                   name = "Qwen4 35B-A3B";
                   # Must match ctx-size in nixosModules/llama.nix
                   limit = {
@@ -47,7 +47,7 @@
                     output = 32768;
                   };
                 };
-                "Qwen4 35B-A3B Long" = {
+                "Qwen4-35B-A3B-Long" = {
                   name = "Qwen4 35B-A3B Long";
                   # Must match ctx-size in nixosModules/llama.nix
                   limit = {
