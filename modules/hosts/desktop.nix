@@ -105,6 +105,8 @@
   }: {
     system.nixos.tags = ["freetime"];
 
+    environment.etc."specialisation".text = "freetime";
+
     # Enable gaming tools
     gaming.enable = true;
   };
