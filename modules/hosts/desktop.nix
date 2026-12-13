@@ -107,7 +107,8 @@
 
     environment.etc."specialisation".text = "freetime";
 
-    # Enable gaming tools
     gaming.enable = true;
+
+    home-manager.users.felix.steamShortcuts.enable = true;
   };
 }

@@ -37,6 +37,7 @@
       self.homeManagerModules.secrets
       self.homeManagerModules.spotify
       self.homeManagerModules.starship
+      self.homeManagerModules.steam-shortcuts
       self.homeManagerModules.terminal
       self.homeManagerModules.theming
       self.homeManagerModules.university
