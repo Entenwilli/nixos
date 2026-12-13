@@ -80,6 +80,7 @@ in
         let
           steam-run =
             (steam.override {
+              privateTmp = false;
               extraPkgs = pkgs: [pkgs.libunwind];
               extraProfile = ''
                 unset TZ
