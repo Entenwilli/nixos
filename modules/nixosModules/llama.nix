@@ -40,6 +40,13 @@
           n-cpu-moe = 20;
           ctx-size = 262144;
         };
+      "Qwen4-35B-A3B-UltraLong" =
+        builtins.removeAttrs qwen4 ["spec-type" "spec-draft-n-max"]
+        // {
+          alias = "Qwen 4 Ultra Long";
+          n-cpu-moe = 29;
+          ctx-size = 524288;
+        };
       "Qwen3.8-27B-Speed" = {
         np = 1;
         fit = "on";

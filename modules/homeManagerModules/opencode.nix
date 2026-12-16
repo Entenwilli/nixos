@@ -55,6 +55,14 @@
                     output = 32768;
                   };
                 };
+                "Qwen4-35B-A3B-UltraLong" = {
+                  name = "Qwen4 35B-A3B Ultra Long";
+                  # Must match ctx-size in nixosModules/llama.nix
+                  limit = {
+                    context = 524288;
+                    output = 32768;
+                  };
+                };
                 "Gemma4-26B-A4B" = {
                   name = "Gemma4-26B-A4B";
                   # Must match ctx-size in nixosModules/llama.nix
