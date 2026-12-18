@@ -19,7 +19,6 @@
       flash-attn = "on";
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
-      models-max = 1;
       load-mode = "mmap";
       lazy-mode = "on";
       ot = "per_layer_token_embd=CPU";
@@ -31,8 +30,42 @@
       min-p = 0.0;
       fit-target = 256;
     };
+    gsqDir = "/var/cache/llama-cpp/gsq-rco";
+    gsqRepo = "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/main";
+    gsqQuant = "Q3_K";
+    gsqModelFile = "Qwen4-35B-A3B-GSQ-RCO-${gsqQuant}-00001-of-00002.gguf";
+    gsqNgramFile = "ngram/Qwen4-35B-A3B-ngram-BF16.gguf";
+    gsqMmprojFile = "mmproj-Qwen4-35B-A3B-BF16.gguf";
+    qwen4Gsq =
+      builtins.removeAttrs qwen4 ["hf" "ot"]
+      // {
+        model = "${gsqDir}/${gsqModelFile}";
+        mmproj = "${gsqDir}/${gsqMmprojFile}";
+        no-mmproj-offload = true;
+        alias = "Qwen 4 GSQ";
+        load-mode = "none";
+        threads = 8;
+        n-cpu-moe = 8;
+        spec-type = "ngram-map-k,draft-mtp";
+        spec-draft-n-max = 2;
+      };
     modelsPreset = {
       "Qwen4-35B-A3B" = qwen4;
+      "Qwen4-35B-A3B-GSQ" = qwen4Gsq;
+      "Qwen4-35B-A3B-GSQ-Long" =
+        qwen4Gsq
+        // {
+          alias = "Qwen 4 GSQ Long";
+          n-cpu-moe = 18;
+          ctx-size = 262144;
+        };
+      "Qwen4-35B-A3B-GSQ-UltraLong" =
+        qwen4Gsq
+        // {
+          alias = "Qwen 4 GSQ Ultra Long";
+          n-cpu-moe = 33;
+          ctx-size = 524288;
+        };
       "Qwen4-35B-A3B-Long" =
         builtins.removeAttrs qwen4 ["spec-type" "spec-draft-n-max"]
         // {
@@ -58,7 +91,6 @@
         flash-attn = "on";
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
-        models-max = 1;
         sleep-idle-seconds = 900;
         ctx-size = 65536;
         temp = 1.0;
@@ -79,7 +111,6 @@
         flash-attn = "on";
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
-        models-max = 1;
         sleep-idle-seconds = 900;
         ctx-size = 65536;
         temp = 1.0;
@@ -99,7 +130,6 @@
         flash-attn = "on";
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
-        models-max = 1;
         sleep-idle-seconds = 900;
         ctx-size = 65536;
         temp = 1.0;
@@ -148,7 +178,6 @@
             limiter = false;
             public_instance = false;
           };
-          # Open WebUI queries the JSON API.
           search.formats = ["html" "json"];
         };
       };
@@ -198,6 +227,7 @@
         });
         settings = {
           models-preset = modelsPresetFile;
+          models-max = 1;
         };
       };
       systemd.services.llama-cpp = {
@@ -207,6 +237,31 @@
           MESA_SHADER_CACHE_DIR = "/var/cache/llama-cpp";
         };
         serviceConfig.DynamicUser = lib.mkForce false;
+      };
+
+      systemd.services.llama-gsq-rco-download = {
+        description = "Download Qwen4 GSQ-RCO GGUF files for llama-cpp";
+        wantedBy = ["multi-user.target"];
+        wants = ["network-online.target"];
+        after = ["network-online.target"];
+        path = [pkgs.curl pkgs.coreutils];
+        serviceConfig = {
+          Type = "simple";
+          Restart = "on-failure";
+          RestartSec = "5min";
+        };
+        script = ''
+          set -eu
+          mkdir -p ${gsqDir}/ngram
+          for f in ${gsqModelFile} ${gsqNgramFile} ${gsqMmprojFile}; do
+            if [ ! -s "${gsqDir}/$f" ]; then
+              curl -fL --retry 5 -C - -o "${gsqDir}/$f.part" "${gsqRepo}/$f"
+              mv "${gsqDir}/$f.part" "${gsqDir}/$f"
+            fi
+          done
+          ln -sfn ${gsqDir}/${gsqNgramFile} \
+            ${gsqDir}/Qwen4-35B-A3B-GSQ-RCO-${gsqQuant}-00002-of-00002.gguf
+        '';
       };
 
       environment.persistence."/persistent".directories = lib.mkIf config.impermanence.enable [

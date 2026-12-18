@@ -63,6 +63,30 @@
                     output = 32768;
                   };
                 };
+                "Qwen4-35B-A3B-GSQ" = {
+                  name = "Qwen4 35B-A3B GSQ";
+                  # Must match ctx-size in nixosModules/llama.nix
+                  limit = {
+                    context = 98304;
+                    output = 32768;
+                  };
+                };
+                "Qwen4-35B-A3B-GSQ-Long" = {
+                  name = "Qwen4 35B-A3B GSQ Long";
+                  # Must match ctx-size in nixosModules/llama.nix
+                  limit = {
+                    context = 262144;
+                    output = 32768;
+                  };
+                };
+                "Qwen4-35B-A3B-GSQ-UltraLong" = {
+                  name = "Qwen4 35B-A3B GSQ Ultra Long";
+                  # Must match ctx-size in nixosModules/llama.nix
+                  limit = {
+                    context = 524288;
+                    output = 32768;
+                  };
+                };
                 "Gemma4-26B-A4B" = {
                   name = "Gemma4-26B-A4B";
                   # Must match ctx-size in nixosModules/llama.nix
