@@ -17,10 +17,20 @@
     };
 
     config = lib.mkIf config.opencode.enable {
+      home.persistence."/persistent".directories = lib.mkIf config.impermanence.enable [
+        ".local/share/opencode"
+        ".local/state/opencode"
+      ];
+
       programs.opencode = {
         enable = true;
         settings = {
-          # Only allow the local llama.cpp provider; last matching statement wins.
+          model = "llama.cpp/Qwen4-35B-A3B-GSQ-Long";
+          mcp.searxng = {
+            type = "local";
+            command = ["${pkgs.mcp-searxng}/bin/mcp-searxng"];
+            environment.SEARXNG_URL = "http://127.0.0.1:8888";
+          };
           policies = [
             {
               action = "provider.use";
