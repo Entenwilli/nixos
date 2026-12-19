@@ -42,6 +42,9 @@
           drun-display-format = "{name}";
           window-format = "{w} · {c} · {t}";
           click-to-exit = false;
+          drun = {
+            "gio-launch" = false;
+          };
         };
 
         theme = let
