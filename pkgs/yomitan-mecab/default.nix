@@ -16,8 +16,8 @@ stdenv.mkDerivation rec {
   src = fetchFromGitHub {
     owner = "yomidevs";
     repo = "yomitan-mecab-installer";
-    rev = "4e6532163134ee0471fcf31d94092ff17c870eca";
-    hash = "sha256-FpyfphZdE8rmv2aD5ajGxz9fkx6zQU7BUx3prgIpDAw=";
+    rev = "fe13416db7f1268e89c5072cb7a4db5576d59aba";
+    hash = "sha256-dZvk8oFpc53DEYzbIASRhQcdJcINO7iUqY2lrx0p6Lg=";
   };
 
   unidict = fetchurl {

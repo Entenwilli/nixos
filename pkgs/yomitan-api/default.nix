@@ -14,8 +14,8 @@ stdenv.mkDerivation rec {
     src = fetchFromGitHub {
       owner = "yomidevs";
       repo = "yomitan-api";
-      rev = "d6a79d184062a048549fa8e82e3a880e2c2783e7";
-      hash = "sha256-Xi4APBmsE8lU+BT13KvnaSeHxXzrz/2eMHmNHUiB7GE=";
+      rev = "caeec2f88cdfc3deca58a699a0558e8e093886f4";
+      hash = "sha256-2jxdGWeQADkSPVTxeW/a6av2wekl4JkhOzVg6xf/IBM=";
     };
     patches = [./state-dir.patch];
   };

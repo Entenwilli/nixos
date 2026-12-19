@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Update every package of this flake that exposes a passthru.updateScript."""
 
 from __future__ import annotations
 
@@ -12,6 +13,29 @@ from pathlib import Path
 
 def eprint(*args, **kwargs) -> None:
     print(*args, file=sys.stderr, **kwargs)
+
+
+def realize(store_path: str) -> None:
+    """Make sure a store path exists locally.
+
+    ``nix eval`` returns store paths without building them, so the nix-update
+    binary referenced by a passthru.updateScript may not be present yet and
+    would fail to exec. Realize it from the binary cache (or build it).
+    """
+    if not isinstance(store_path, str) or not store_path.startswith("/nix/store/"):
+        return
+    if Path(store_path).exists():
+        return
+    proc = subprocess.run(
+        ["nix-store", "--realise", store_path],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"could not realize {store_path}: "
+            f"{(proc.stderr or proc.stdout).strip()}"
+        )
 
 
 def flake_root() -> Path:
@@ -41,7 +65,10 @@ def nix_eval_json(flake: Path, attr: str, apply: str | None = None):
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         return None
-    return json.loads(result.stdout)
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return None
 
 
 def list_package_names(flake: Path, system: str) -> list[str]:
@@ -61,25 +88,43 @@ def run_update(
     dry_run: bool,
 ) -> tuple[str, bool, str]:
     script = get_update_script(flake, system, attr)
-    if script is None:
+    if script is None or (isinstance(script, list) and not script):
         return (attr, False, "no passthru.updateScript, skipped")
 
+    exe: str | None = None
     if isinstance(script, list):
+        # The updateScript already is a full command: [exe, *args].
         bin_path, *rest = script
-        extra_args = rest[:-1] if rest and rest[-1] == attr else rest
-        cmd = [bin_path, "--flake", *extra_args, attr, *extra_cli_args]
+        # Drop the trailing attribute when it matches the flake attribute; it
+        # is re-added below so the flake attribute is always used.
+        if rest and rest[-1] == attr:
+            rest = rest[:-1]
+        cmd = [bin_path]
+        # This flake has no top-level default.nix, so nix-update needs
+        # --flake unless the updateScript already provides it.
+        if "--flake" not in rest and "-F" not in rest:
+            cmd.append("--flake")
+        cmd += [*rest, attr, *extra_cli_args]
+        exe = bin_path
     else:
+        # A derivation (e.g. writeShellApplication): let nix build and run it.
         cmd = [
             "nix",
             "run",
             f"{flake}#packages.{system}.{attr}.passthru.updateScript",
-            "--",
-            *extra_cli_args,
         ]
+        if extra_cli_args:
+            cmd += ["--", *extra_cli_args]
 
     eprint(f" - {attr}: $ {' '.join(cmd)}")
     if dry_run:
         return (attr, True, "dry-run")
+
+    if exe is not None:
+        try:
+            realize(exe)
+        except RuntimeError as e:
+            return (attr, False, str(e))
 
     proc = subprocess.run(cmd, cwd=flake)
     ok = proc.returncode == 0
@@ -155,7 +200,11 @@ def main() -> int:
             for attr in attrs
         }
         for future in as_completed(futures):
-            attr, ok, message = future.result()
+            attr = futures[future]
+            try:
+                attr, ok, message = future.result()
+            except Exception as e:  # noqa: BLE001 - never let a worker crash us
+                ok, message = False, f"unexpected error: {e}"
             results.append((attr, ok, message))
             if not ok:
                 failed = True
