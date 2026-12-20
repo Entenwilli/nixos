@@ -97,6 +97,14 @@
                     output = 32768;
                   };
                 };
+                "NemoChonk-Nano-95B-A7B" = {
+                  name = "NemoChonk Nano 95B-A7B";
+                  # Must match ctx-size in nixosModules/llama.nix
+                  limit = {
+                    context = 65536;
+                    output = 32768;
+                  };
+                };
                 "Gemma4-26B-A4B" = {
                   name = "Gemma4-26B-A4B";
                   # Must match ctx-size in nixosModules/llama.nix
