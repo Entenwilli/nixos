@@ -1,38 +1,74 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  fetchFromGitHub,
+  fetchPnpmDeps,
+  pnpmConfigHook,
+  pnpm_11,
+  nodejs_24,
+  zip,
   nix-update-script,
 }:
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "asbplayer";
   version = "1.25.0";
 
   addonId = "{e4b27483-2e73-4762-b2ec-8d988a143a40}";
 
-  src = fetchurl {
-    url = "https://github.com/asbplayer/asbplayer/releases/download/v${version}/asbplayer_language_learning-${version}.xpi";
-    sha256 = "sha256-ffvNzQFkYamOsKEWyhybu6ZGAUz47HtgDEaGWn/j3qQ=";
+  src = fetchFromGitHub {
+    owner = "asbplayer";
+    repo = "asbplayer";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-hCz46sKsjZTYukvGTMRAEMclD0BvXg8mmg68iXYcNpQ=";
   };
 
-  preferLocalBuild = true;
-  allowSubstitutes = true;
+  patches = [
+    # Firefox records audio clips from MKVs with laced audio blocks (mkvmerge's default) choppily.
+    # Records from an audio-only, unlaced in-memory copy instead.
+    # https://github.com/asbplayer/asbplayer/issues/1093
+    ./firefox-laced-mkv-audio-fix.patch
+  ];
 
-  dontUnpack = true;
-  dontBuild = true;
+  # Only the extension and the workspace packages it depends on.
+  pnpmWorkspaces = ["@project/extension..."];
+
+  pnpmDeps = fetchPnpmDeps {
+    inherit (finalAttrs) pname version src pnpmWorkspaces;
+    pnpm = pnpm_11;
+    fetcherVersion = 5;
+    hash = "sha256-VM6VyzNvelPHvNaX8M/WVsbmcnPgiOfzIz0ObO/Pmkg=";
+  };
+
+  nativeBuildInputs = [
+    nodejs_24
+    pnpm_11
+    pnpmConfigHook
+    zip
+  ];
+
+  buildPhase = ''
+    runHook preBuild
+
+    pnpm --filter @project/extension exec wxt prepare
+    pnpm --filter @project/extension run build:firefox
+
+    runHook postBuild
+  '';
 
   installPhase = ''
     runHook preInstall
 
     dst="$out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}"
     mkdir -p "$dst"
-    install -v -m644 "$src" "$dst/${addonId}.xpi"
+    cd extension/.output/firefox-mv2
+    find . -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+    find . -type f | LC_ALL=C sort | zip -q -X -D "$dst/${finalAttrs.addonId}.xpi" -@
 
     runHook postInstall
   '';
 
   passthru = {
-    inherit addonId;
+    inherit (finalAttrs) addonId;
     updateScript = nix-update-script {
       attrPath = "asbplayer";
       extraArgs = ["--flake" "--version-regex" "^v(\\d+\\.\\d+\\.\\d+)$"];
@@ -45,4 +81,4 @@ stdenv.mkDerivation rec {
     license = licenses.mit;
     platforms = platforms.all;
   };
-}
+})

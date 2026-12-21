@@ -1,0 +1,706 @@
+diff --git a/extension/src/entrypoints/firefox-mkv-audio-fix.content.ts b/extension/src/entrypoints/firefox-mkv-audio-fix.content.ts
+new file mode 100644
+index 00000000..f26d079e
+--- /dev/null
++++ b/extension/src/entrypoints/firefox-mkv-audio-fix.content.ts
+@@ -0,0 +1,160 @@
++import project from '@project/common/project';
++import { asbInfo, asbWarn } from '@project/common/util/log';
++import { matroskaAudioOnly } from '@/services/matroska-audio-only';
++
++/**
++ * Temporary Firefox workaround for choppy audio clips when mining local MKV files in the asbplayer app
++ * (https://github.com/asbplayer/asbplayer/issues/1093).
++ *
++ * The app records clips by playing the source file in a hidden <audio> element. In Firefox, the clip
++ * turns choppy after about a second when the MKV's audio blocks are laced (several frames per block,
++ * mkvmerge's default), but records cleanly with one frame per block.
++ * This script runs in the page's own JS context and:
++ *   1. watches URL.createObjectURL for large Matroska files, and builds an audio-only, unlaced copy of
++ *      each in the background (no re-encoding);
++ *   2. when an <audio> element is pointed at such a file's blob URL, silently loads the audio-only copy
++ *      instead. The app creates the URL in the top frame but records inside the video player iframe, so
++ *      each frame looks the URL up in its parent frames (and opener, for the pop-out player) as well. The `src` getter still reports the original URL, so the app's bookkeeping is unaffected.
++ *
++ * <video> elements (the visible player) are never touched.
++ */
++
++const matches = [`*://${new URL(project.urls.app).hostname}/*`];
++
++if (import.meta.env.DEV) {
++    matches.push(`*://${project.development.host}/*`);
++}
++
++// Small blobs (subtitles, images, recorded clips) are never worth inspecting.
++const minimumSourceSize = 8 * 1024 * 1024;
++const logLabel = 'mkv-audio-fix';
++const registryKey = '__asbplayerMkvAudioFix';
++
++export default defineContentScript({
++    matches,
++    world: 'MAIN',
++    runAt: 'document_start',
++    allFrames: true,
++    include: ['firefox'],
++
++    main() {
++        const createObjectURL = URL.createObjectURL.bind(URL);
++        const revokeObjectURL = URL.revokeObjectURL.bind(URL);
++
++        const sourcesByUrl = new Map<string, Blob>();
++        // undefined: not finished yet; null: nothing to fix or failed; string: audio-only blob URL.
++        const audioOnlyUrls = new WeakMap<Blob, string | null>();
++        const started = new WeakSet<Blob>();
++
++        const prepare = (blob: Blob) => {
++            if (started.has(blob)) return;
++            started.add(blob);
++            const t0 = performance.now();
++            matroskaAudioOnly(blob)
++                .then((audioOnly) => {
++                    if (!audioOnly) {
++                        audioOnlyUrls.set(blob, null);
++                        return;
++                    }
++                    audioOnlyUrls.set(blob, createObjectURL(audioOnly));
++                    asbInfo(
++                        logLabel,
++                        `Prepared audio-only copy (${(blob.size / 1e6).toFixed(0)} MB -> ` +
++                            `${(audioOnly.size / 1e6).toFixed(0)} MB) in ${((performance.now() - t0) / 1000).toFixed(1)} s`
++                    );
++                })
++                .catch((e) => {
++                    audioOnlyUrls.set(blob, null);
++                    asbWarn(logLabel, 'Failed to prepare audio-only copy', e);
++                });
++        };
++
++        URL.createObjectURL = function (obj: Blob | MediaSource) {
++            const url = createObjectURL(obj);
++            if (obj instanceof Blob && obj.size >= minimumSourceSize) {
++                sourcesByUrl.set(url, obj);
++                prepare(obj);
++            }
++            return url;
++        };
++
++        // The app creates the file's blob URL in the top frame, but records clips inside the video player
++        // iframe (or a pop-out window). Each frame publishes its lookup so the others can find it.
++        type Lookup = (url: string) => { replacement: string | null | undefined } | undefined;
++        const lookupLocal: Lookup = (url) => {
++            const source = sourcesByUrl.get(url);
++            return source === undefined ? undefined : { replacement: audioOnlyUrls.get(source) };
++        };
++        Object.defineProperty(window, registryKey, { value: lookupLocal, configurable: true });
++
++        const relatedWindows = () => {
++            const windows: Window[] = [];
++            let current: Window = window;
++            while (current !== current.parent) {
++                current = current.parent;
++                windows.push(current);
++            }
++            const opener = window.top?.opener as Window | null | undefined;
++            if (opener) windows.push(opener);
++            return windows;
++        };
++
++        const lookup: Lookup = (url) => {
++            const local = lookupLocal(url);
++            if (local !== undefined) return local;
++            for (const other of relatedWindows()) {
++                try {
++                    const otherLookup = (other as unknown as Record<string, unknown>)[registryKey];
++                    const result = typeof otherLookup === 'function' ? (otherLookup as Lookup)(url) : undefined;
++                    if (result !== undefined) return result;
++                } catch {
++                    // Cross-origin window; not ours.
++                }
++            }
++            return undefined;
++        };
++
++        URL.revokeObjectURL = function (url: string) {
++            sourcesByUrl.delete(url);
++            revokeObjectURL(url);
++        };
++
++        const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')!;
++        const getSrc = srcDescriptor.get!;
++        const setSrc = srcDescriptor.set!;
++        const replaced = new WeakMap<HTMLMediaElement, { original: string; replacement: string }>();
++
++        Object.defineProperty(HTMLMediaElement.prototype, 'src', {
++            configurable: true,
++            enumerable: srcDescriptor.enumerable,
++            get(this: HTMLMediaElement) {
++                const actual = getSrc.call(this) as string;
++                const entry = replaced.get(this);
++                return entry !== undefined && entry.replacement === actual ? entry.original : actual;
++            },
++            set(this: HTMLMediaElement, value: string) {
++                replaced.delete(this);
++
++                if (this instanceof HTMLAudioElement && typeof value === 'string') {
++                    const found = lookup(value);
++
++                    if (found !== undefined) {
++                        const replacement = found.replacement;
++
++                        if (typeof replacement === 'string') {
++                            replaced.set(this, { original: value, replacement });
++                            setSrc.call(this, replacement);
++                            return;
++                        }
++
++                        if (replacement === undefined) {
++                            asbWarn(logLabel, 'Audio-only copy not ready yet; this clip may be choppy');
++                        }
++                    }
++                }
++
++                setSrc.call(this, value);
++            },
++        });
++    },
++});
+diff --git a/extension/src/services/matroska-audio-only.ts b/extension/src/services/matroska-audio-only.ts
+new file mode 100644
+index 00000000..8be5fbac
+--- /dev/null
++++ b/extension/src/services/matroska-audio-only.ts
+@@ -0,0 +1,534 @@
++/**
++ * Rewrites a Matroska/WebM file into an audio-only Matroska file without laced blocks, without re-encoding.
++ *
++ * Workaround for Firefox: when the asbplayer app records an audio clip from a local MKV whose audio
++ * blocks are laced (several frames per block, as mkvmerge writes by default), the clip plays fine for
++ * about a second and then turns choppy. The same audio with one frame per block records cleanly.
++ *
++ * Output layout: EBML header, Segment { SeekHead, Info, Tracks (audio only), Clusters (audio blocks
++ * only), Cues }. Everything else (chapters, tags, attachments, old cues/seek heads) is dropped.
++ */
++
++const ID_EBML = 0x1a45dfa3;
++const ID_SEGMENT = 0x18538067;
++const ID_SEEK_HEAD = 0x114d9b74;
++const ID_SEEK = 0x4dbb;
++const ID_SEEK_ID = 0x53ab;
++const ID_SEEK_POSITION = 0x53ac;
++const ID_INFO = 0x1549a966;
++const ID_TRACKS = 0x1654ae6b;
++const ID_TRACK_ENTRY = 0xae;
++const ID_TRACK_NUMBER = 0xd7;
++const ID_TRACK_TYPE = 0x83;
++const ID_CLUSTER = 0x1f43b675;
++const ID_TIMESTAMP = 0xe7;
++const ID_SIMPLE_BLOCK = 0xa3;
++const ID_BLOCK_GROUP = 0xa0;
++const ID_BLOCK = 0xa1;
++const ID_CUES = 0x1c53bb6b;
++const ID_CUE_POINT = 0xbb;
++const ID_CUE_TIME = 0xb3;
++const ID_CUE_TRACK_POSITIONS = 0xb7;
++const ID_CUE_TRACK = 0xf7;
++const ID_CUE_CLUSTER_POSITION = 0xf1;
++
++const TOP_LEVEL_IDS = new Set([
++    ID_SEEK_HEAD,
++    ID_INFO,
++    ID_TRACKS,
++    ID_CLUSTER,
++    ID_CUES,
++    0x1043a770, // Chapters
++    0x1254c367, // Tags
++    0x1941a469, // Attachments
++]);
++
++const TRACK_TYPE_VIDEO = 1;
++const TRACK_TYPE_AUDIO = 2;
++
++const CHUNK_SIZE = 16 * 1024 * 1024;
++
++class UnsupportedFileError extends Error {}
++
++/** Sequential, windowed reader over a Blob. */
++class BlobReader {
++    private _windowStart = 0;
++    private _window = new Uint8Array(0);
++    readonly blob: Blob;
++
++    constructor(blob: Blob) {
++        this.blob = blob;
++    }
++
++    get size() {
++        return this.blob.size;
++    }
++
++    async ensure(pos: number, length: number) {
++        if (pos >= this._windowStart && pos + length <= this._windowStart + this._window.length) return;
++        const end = Math.min(this.blob.size, pos + Math.max(length, CHUNK_SIZE));
++        this._window = new Uint8Array(await this.blob.slice(pos, end).arrayBuffer());
++        this._windowStart = pos;
++        if (this._window.length < length) throw new UnsupportedFileError('Unexpected end of file');
++    }
++
++    byte(pos: number) {
++        return this._window[pos - this._windowStart];
++    }
++
++    /** Copies bytes; the caller must have called ensure() for the range. */
++    copy(pos: number, length: number) {
++        const offset = pos - this._windowStart;
++        return this._window.slice(offset, offset + length);
++    }
++
++    async read(pos: number, length: number) {
++        await this.ensure(pos, length);
++        return this.copy(pos, length);
++    }
++}
++
++interface ElementHeader {
++    id: number;
++    /** Undefined when the element has unknown size. */
++    size: number | undefined;
++    start: number;
++    dataStart: number;
++}
++
++const vintLength = (firstByte: number) => {
++    for (let length = 1; length <= 8; ++length) {
++        if (firstByte & (0x100 >> length)) return length;
++    }
++    throw new UnsupportedFileError('Invalid EBML variable-size integer');
++};
++
++async function readHeader(reader: BlobReader, pos: number): Promise<ElementHeader> {
++    await reader.ensure(pos, Math.min(12, reader.size - pos));
++    const idLength = vintLength(reader.byte(pos));
++    if (idLength > 4) throw new UnsupportedFileError('Invalid EBML ID');
++    let id = 0;
++    for (let i = 0; i < idLength; ++i) id = id * 256 + reader.byte(pos + i);
++
++    const sizePos = pos + idLength;
++    const sizeLength = vintLength(reader.byte(sizePos));
++    let size = reader.byte(sizePos) & (0xff >> sizeLength);
++    let allOnes = size === 0xff >> sizeLength;
++    for (let i = 1; i < sizeLength; ++i) {
++        const b = reader.byte(sizePos + i);
++        size = size * 256 + b;
++        allOnes = allOnes && b === 0xff;
++    }
++
++    return { id, size: allOnes ? undefined : size, start: pos, dataStart: sizePos + sizeLength };
++}
++
++function parseUint(bytes: Uint8Array) {
++    let value = 0;
++    for (const b of bytes) value = value * 256 + b;
++    return value;
++}
++
++/** Reads the track number at the start of a (Simple)Block payload. */
++async function blockTrackNumber(reader: BlobReader, dataStart: number) {
++    await reader.ensure(dataStart, 8);
++    const length = vintLength(reader.byte(dataStart));
++    let value = reader.byte(dataStart) & (0xff >> length);
++    for (let i = 1; i < length; ++i) value = value * 256 + reader.byte(dataStart + i);
++    return value;
++}
++
++// --- Writing helpers ---
++
++function idBytes(id: number) {
++    const bytes: number[] = [];
++    while (id > 0) {
++        bytes.unshift(id & 0xff);
++        id = Math.floor(id / 256);
++    }
++    return bytes;
++}
++
++function size8Bytes(size: number) {
++    const bytes = [0x01];
++    for (let shift = 6; shift >= 0; --shift) bytes.push(Math.floor(size / 2 ** (shift * 8)) & 0xff);
++    return bytes;
++}
++
++function header(id: number, size: number) {
++    return new Uint8Array([...idBytes(id), ...size8Bytes(size)]);
++}
++
++function uintBytes(value: number, fixedLength?: number) {
++    const bytes: number[] = [];
++    do {
++        bytes.unshift(value & 0xff);
++        value = Math.floor(value / 256);
++    } while (value > 0);
++    while (fixedLength !== undefined && bytes.length < fixedLength) bytes.unshift(0);
++    return bytes;
++}
++
++function uintElement(id: number, value: number, fixedLength?: number) {
++    const data = uintBytes(value, fixedLength);
++    return new Uint8Array([...idBytes(id), 0x80 | data.length, ...data]);
++}
++
++function concat(parts: Uint8Array[]) {
++    const out = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
++    let offset = 0;
++    for (const part of parts) {
++        out.set(part, offset);
++        offset += part.length;
++    }
++    return out;
++}
++
++function element(id: number, children: Uint8Array[]) {
++    const body = concat(children);
++    return concat([header(id, body.length), body]);
++}
++
++interface TracksInfo {
++    audioEntries: Uint8Array[];
++    audioTrackNumbers: Set<number>;
++    hasVideo: boolean;
++}
++
++async function parseTracks(reader: BlobReader, tracks: ElementHeader): Promise<TracksInfo> {
++    const result: TracksInfo = { audioEntries: [], audioTrackNumbers: new Set(), hasVideo: false };
++    const end = tracks.dataStart + tracks.size!;
++    let pos = tracks.dataStart;
++
++    while (pos < end) {
++        const entry = await readHeader(reader, pos);
++        if (entry.size === undefined) throw new UnsupportedFileError('Unknown-size track entry');
++        const entryEnd = entry.dataStart + entry.size;
++
++        if (entry.id === ID_TRACK_ENTRY) {
++            let trackNumber: number | undefined;
++            let trackType: number | undefined;
++            let childPos = entry.dataStart;
++
++            while (childPos < entryEnd) {
++                const child = await readHeader(reader, childPos);
++                if (child.size === undefined) throw new UnsupportedFileError('Unknown-size track child');
++                if (child.id === ID_TRACK_NUMBER) {
++                    trackNumber = parseUint(await reader.read(child.dataStart, child.size));
++                }
++                if (child.id === ID_TRACK_TYPE) trackType = parseUint(await reader.read(child.dataStart, child.size));
++                childPos = child.dataStart + child.size;
++            }
++
++            if (trackType === TRACK_TYPE_VIDEO) result.hasVideo = true;
++            if (trackType === TRACK_TYPE_AUDIO && trackNumber !== undefined) {
++                result.audioTrackNumbers.add(trackNumber);
++                result.audioEntries.push(await reader.read(entry.start, entryEnd - entry.start));
++            }
++        }
++
++        pos = entryEnd;
++    }
++
++    return result;
++}
++
++/** A kept audio block. Laced blocks are split into one block per frame when written. */
++interface OutputBlock {
++    track: number;
++    /** Absolute timestamp, in segment timestamp units. */
++    timestamp: number;
++    /** The original element (SimpleBlock or BlockGroup), written as-is unless it is split. */
++    raw: Uint8Array;
++    laced?: { trackBytes: Uint8Array; flags: number; frames: Uint8Array[] };
++    /** Timestamp of the next block of the same track, used to space the split frames. */
++    nextTimestamp?: number;
++}
++
++interface OutputCluster {
++    timestamp: number;
++    blocks: OutputBlock[];
++}
++
++/** Parses a (Simple)Block payload's header and, for SimpleBlocks, its lacing. */
++function parseBlock(raw: Uint8Array, payloadOffset: number, clusterTimestamp: number, isSimpleBlock: boolean) {
++    const data = raw.subarray(payloadOffset);
++    const trackLength = vintLength(data[0]);
++    let track = data[0] & (0xff >> trackLength);
++    for (let i = 1; i < trackLength; ++i) track = track * 256 + data[i];
++    let p = trackLength;
++    const relative = (((data[p] << 8) | data[p + 1]) << 16) >> 16;
++    p += 2;
++    const flags = data[p++];
++    const block: Omit<OutputBlock, 'raw'> = { track, timestamp: clusterTimestamp + relative };
++    const lacing = (flags >> 1) & 3;
++    if (!isSimpleBlock || lacing === 0) return block;
++
++    const count = data[p++] + 1;
++    const sizes: number[] = [];
++    if (lacing === 1) {
++        // Xiph lacing
++        for (let i = 0; i < count - 1; ++i) {
++            let size = 0;
++            let b: number;
++            do {
++                b = data[p++];
++                size += b;
++            } while (b === 0xff);
++            sizes.push(size);
++        }
++    } else if (lacing === 3) {
++        // EBML lacing: first size unsigned, the rest signed differences.
++        const readVint = () => {
++            const length = vintLength(data[p]);
++            let value = data[p] & (0xff >> length);
++            for (let i = 1; i < length; ++i) value = value * 256 + data[p + i];
++            p += length;
++            return { value, length };
++        };
++        let size = readVint().value;
++        sizes.push(size);
++        for (let i = 1; i < count - 1; ++i) {
++            const { value, length } = readVint();
++            size += value - (2 ** (7 * length - 1) - 1);
++            sizes.push(size);
++        }
++    } else {
++        // Fixed-size lacing
++        const each = (data.length - p) / count;
++        if (!Number.isInteger(each)) throw new UnsupportedFileError('Invalid fixed-size lacing');
++        for (let i = 0; i < count - 1; ++i) sizes.push(each);
++    }
++
++    const last = data.length - p - sizes.reduce((a, b) => a + b, 0);
++    if (last < 0 || sizes.some((size) => size < 0)) throw new UnsupportedFileError('Invalid lace sizes');
++    sizes.push(last);
++    const frames: Uint8Array[] = [];
++    for (const size of sizes) {
++        frames.push(data.subarray(p, p + size));
++        p += size;
++    }
++
++    return { ...block, laced: { trackBytes: data.subarray(0, trackLength), flags: flags & ~0x06, frames } };
++}
++
++/**
++ * Parses a cluster and returns its audio blocks (or undefined when it holds no audio), along with the
++ * position where the next top-level element starts.
++ */
++async function readCluster(
++    reader: BlobReader,
++    cluster: ElementHeader,
++    segmentEnd: number,
++    audioTrackNumbers: Set<number>
++): Promise<{ output?: OutputCluster; next: number }> {
++    const end = cluster.size === undefined ? segmentEnd : cluster.dataStart + cluster.size;
++    let pos = cluster.dataStart;
++    let timestamp: number | undefined;
++    const blocks: OutputBlock[] = [];
++
++    while (pos < end) {
++        const child = await readHeader(reader, pos);
++        // An unknown-size cluster ends where the next top-level element begins.
++        if (cluster.size === undefined && (TOP_LEVEL_IDS.has(child.id) || child.id === ID_SEGMENT)) break;
++        if (child.size === undefined) throw new UnsupportedFileError('Unknown-size cluster child');
++        const childEnd = child.dataStart + child.size;
++
++        if (child.id === ID_TIMESTAMP) {
++            timestamp = parseUint(await reader.read(child.dataStart, child.size));
++        } else if (child.id === ID_SIMPLE_BLOCK || child.id === ID_BLOCK_GROUP) {
++            let blockStart: number | undefined;
++            if (child.id === ID_SIMPLE_BLOCK) {
++                blockStart = child.dataStart;
++            } else {
++                let groupPos = child.dataStart;
++                while (groupPos < childEnd) {
++                    const groupChild = await readHeader(reader, groupPos);
++                    if (groupChild.size === undefined) {
++                        throw new UnsupportedFileError('Unknown-size block group child');
++                    }
++                    if (groupChild.id === ID_BLOCK) {
++                        blockStart = groupChild.dataStart;
++                        break;
++                    }
++                    groupPos = groupChild.dataStart + groupChild.size;
++                }
++            }
++
++            if (blockStart !== undefined && audioTrackNumbers.has(await blockTrackNumber(reader, blockStart))) {
++                if (timestamp === undefined) throw new UnsupportedFileError('Block before cluster timestamp');
++                const raw = await reader.read(child.start, childEnd - child.start);
++                const parsed = parseBlock(raw, blockStart - child.start, timestamp, child.id === ID_SIMPLE_BLOCK);
++                blocks.push({ ...parsed, raw });
++            }
++        }
++
++        pos = childEnd;
++    }
++
++    if (blocks.length === 0 || timestamp === undefined) return { next: pos };
++    return { output: { timestamp, blocks }, next: pos };
++}
++
++function simpleBlock(trackBytes: Uint8Array, relative: number, flags: number, frame: Uint8Array) {
++    const head = [...trackBytes, (relative >> 8) & 0xff, relative & 0xff, flags];
++    return concat([header(ID_SIMPLE_BLOCK, head.length + frame.length), new Uint8Array(head), frame]);
++}
++
++/**
++ * Writes a cluster. Laced blocks are split into one SimpleBlock per frame: Firefox records laced audio
++ * choppily, see firefox-mkv-audio-fix.content.ts. Frames are spaced evenly up to the next block of the track.
++ */
++function writeCluster(cluster: OutputCluster, lastFrameDurations: Map<number, number>) {
++    const children: Uint8Array[] = [uintElement(ID_TIMESTAMP, cluster.timestamp)];
++
++    for (const block of cluster.blocks) {
++        const laced = block.laced;
++        if (laced === undefined) {
++            children.push(block.raw);
++            continue;
++        }
++
++        const count = laced.frames.length;
++        let frameDuration =
++            block.nextTimestamp !== undefined && block.nextTimestamp > block.timestamp
++                ? (block.nextTimestamp - block.timestamp) / count
++                : lastFrameDurations.get(block.track);
++        if (frameDuration === undefined) frameDuration = 0;
++        lastFrameDurations.set(block.track, frameDuration);
++
++        const relatives = laced.frames.map(
++            (_, i) => Math.round(block.timestamp + i * frameDuration) - cluster.timestamp
++        );
++        if (relatives.some((r) => r < -32768 || r > 32767)) {
++            children.push(block.raw);
++            continue;
++        }
++
++        laced.frames.forEach((frame, i) => {
++            children.push(simpleBlock(laced.trackBytes, relatives[i], laced.flags, frame));
++        });
++    }
++
++    return element(ID_CLUSTER, children);
++}
++
++/**
++ * @returns an audio-only, unlaced Matroska blob, or undefined if the file is not Matroska/WebM, is
++ * already audio-only and unlaced (nothing to fix), has no audio track, or uses a structure this
++ * rewriter does not handle.
++ */
++export async function matroskaAudioOnly(blob: Blob): Promise<Blob | undefined> {
++    const reader = new BlobReader(blob);
++
++    try {
++        if (blob.size < 64) return undefined;
++        const ebml = await readHeader(reader, 0);
++        if (ebml.id !== ID_EBML || ebml.size === undefined) return undefined;
++        const ebmlEnd = ebml.dataStart + ebml.size;
++        const ebmlBytes = await reader.read(0, ebmlEnd);
++
++        const segment = await readHeader(reader, ebmlEnd);
++        if (segment.id !== ID_SEGMENT) return undefined;
++        const segmentEnd =
++            segment.size === undefined ? blob.size : Math.min(blob.size, segment.dataStart + segment.size);
++
++        let info: Uint8Array | undefined;
++        let tracks: TracksInfo | undefined;
++        const clusters: OutputCluster[] = [];
++        let pos = segment.dataStart;
++
++        while (pos < segmentEnd) {
++            const child = await readHeader(reader, pos);
++
++            if (child.id === ID_CLUSTER) {
++                if (!tracks) throw new UnsupportedFileError('Cluster before Tracks');
++                if (tracks.audioTrackNumbers.size === 0) return undefined;
++                const { output, next } = await readCluster(reader, child, segmentEnd, tracks.audioTrackNumbers);
++                if (output) clusters.push(output);
++                pos = next;
++                continue;
++            }
++
++            if (child.size === undefined) throw new UnsupportedFileError('Unknown-size top-level element');
++            if (child.id === ID_INFO) info = await reader.read(child.start, child.dataStart + child.size - child.start);
++            if (child.id === ID_TRACKS) {
++                tracks = await parseTracks(reader, child);
++                if (tracks.audioTrackNumbers.size === 0) return undefined;
++            }
++            pos = child.dataStart + child.size;
++        }
++
++        if (!info || !tracks || clusters.length === 0) return undefined;
++        // Nothing to fix: no lacing, and no video to drop.
++        if (!tracks.hasVideo && !clusters.some((c) => c.blocks.some((b) => b.laced !== undefined))) return undefined;
++
++        const previousBlocks = new Map<number, OutputBlock>();
++        for (const cluster of clusters) {
++            for (const block of cluster.blocks) {
++                const previous = previousBlocks.get(block.track);
++                if (previous) previous.nextTimestamp = block.timestamp;
++                previousBlocks.set(block.track, block);
++            }
++        }
++        const lastFrameDurations = new Map<number, number>();
++        const clusterBytes = clusters.map((cluster) => writeCluster(cluster, lastFrameDurations));
++
++        // Layout of the segment's children, with positions relative to the segment data start.
++        const tracksBytes = element(ID_TRACKS, tracks.audioEntries);
++        const seekEntry = (id: number, position: number) =>
++            element(ID_SEEK, [
++                new Uint8Array([...idBytes(ID_SEEK_ID), 0x80 | idBytes(id).length, ...idBytes(id)]),
++                uintElement(ID_SEEK_POSITION, position, 8),
++            ]);
++        // Positions are fixed-width, so the seek head's size does not depend on their values.
++        const seekHeadSize = element(ID_SEEK_HEAD, [
++            seekEntry(ID_INFO, 0),
++            seekEntry(ID_TRACKS, 0),
++            seekEntry(ID_CUES, 0),
++        ]).length;
++        const infoPosition = seekHeadSize;
++        const tracksPosition = infoPosition + info.length;
++        let clusterPosition = tracksPosition + tracksBytes.length;
++
++        const firstAudioTrack = Math.min(...tracks.audioTrackNumbers);
++        const cuePoints: Uint8Array[] = [];
++        clusters.forEach((cluster, i) => {
++            cuePoints.push(
++                element(ID_CUE_POINT, [
++                    uintElement(ID_CUE_TIME, cluster.timestamp),
++                    element(ID_CUE_TRACK_POSITIONS, [
++                        uintElement(ID_CUE_TRACK, firstAudioTrack),
++                        uintElement(ID_CUE_CLUSTER_POSITION, clusterPosition),
++                    ]),
++                ])
++            );
++            clusterPosition += clusterBytes[i].length;
++        });
++        const cuesPosition = clusterPosition;
++        const cuesBytes = element(ID_CUES, cuePoints);
++
++        const seekHead = element(ID_SEEK_HEAD, [
++            seekEntry(ID_INFO, infoPosition),
++            seekEntry(ID_TRACKS, tracksPosition),
++            seekEntry(ID_CUES, cuesPosition),
++        ]);
++        const segmentSize = cuesPosition + cuesBytes.length;
++
++        return new Blob(
++            [
++                ebmlBytes,
++                header(ID_SEGMENT, segmentSize),
++                seekHead,
++                info,
++                tracksBytes,
++                ...clusterBytes,
++                cuesBytes,
++            ] as BlobPart[],
++            { type: 'audio/x-matroska' }
++        );
++    } catch (e) {
++        if (e instanceof UnsupportedFileError) return undefined;
++        throw e;
++    }
++}
