@@ -21,7 +21,26 @@
     config,
     lib,
     ...
-  }: {
+  }: let
+    mkSpecialisationScripts = name: [
+      (pkgs.writeShellScriptBin "switch-to-${name}" ''
+        set -euo pipefail
+        if [ "$(cat /etc/specialisation 2>/dev/null || true)" = "${name}" ]; then
+          echo "Already in specialisation '${name}'."
+          exit 0
+        fi
+        exec /run/wrappers/bin/sudo /nix/var/nix/profiles/system/specialisation/${name}/bin/switch-to-configuration test
+      '')
+      (pkgs.writeShellScriptBin "switch-from-${name}" ''
+        set -euo pipefail
+        if [ "$(cat /etc/specialisation 2>/dev/null || true)" != "${name}" ]; then
+          echo "Not in specialisation '${name}'."
+          exit 0
+        fi
+        exec /run/wrappers/bin/sudo /nix/var/nix/profiles/system/bin/switch-to-configuration test
+      '')
+    ];
+  in {
     imports = [
       self.nixosModules.desktop-hardware
       self.nixosModules.desktop-storage
@@ -39,13 +58,15 @@
     };
 
     # Desktop packages only
-    environment.systemPackages = with pkgs; [
-      btop-rocm
-      scrcpy
-      android-tools
-      via
-      wonderdraft
-    ];
+    environment.systemPackages = with pkgs;
+      [
+        btop-rocm
+        scrcpy
+        android-tools
+        via
+        wonderdraft
+      ]
+      ++ lib.concatMap mkSpecialisationScripts ["freetime"];
 
     hostRole = "desktop";
 
