@@ -127,7 +127,6 @@
       pkgs.jq
       pkgs.wine64Packages.unstableFull
       pkgs.unstable.winetricks
-      pkgs.unstable.bottles
     ];
     hyprland.keyboardLayout = "us";
 
