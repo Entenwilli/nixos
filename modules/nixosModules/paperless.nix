@@ -22,6 +22,7 @@
         settings = {
           PAPERLESS_OCR_LANGUAGES = "deu eng";
           PAPERLESS_OCR_LANGUAGE = "deu";
+          PAPERLESS_COOKIE_PREFIX = "paperless";
         };
         domain = "paperless.fschwickerath.de";
         database.createLocally = true;
