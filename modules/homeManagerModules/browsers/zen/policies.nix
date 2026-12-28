@@ -55,6 +55,8 @@
 
             "gfx.webrender.all" = true;
             "extensions.autoDisableScopes" = 0;
+            # FIXME: Remove when no longer modifying absplayer
+            "xpinstall.signatures.required" = false;
           };
       };
     };
