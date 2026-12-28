@@ -5,7 +5,10 @@
   kdl = import ./_kdl.nix {inherit lib;};
   inherit (kdl) raw args;
 in {
-  "spawn-at-startup" = "keepassxc";
+  "spawn-at-startup" = [
+    "keepassxc"
+    (args ["systemctl" "--user" "start" "hyprpolkitagent"])
+  ];
 
   layout = {
     gaps = 16;

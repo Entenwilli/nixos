@@ -11,6 +11,7 @@
 
     environment.systemPackages = with pkgs; [
       unstable.xwayland-satellite
+      hyprpolkitagent
     ];
 
     services.gnome.gcr-ssh-agent.enable = lib.mkForce false;
