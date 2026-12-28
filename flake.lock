@@ -184,11 +184,11 @@
         "quickshell": "quickshell"
       },
       "locked": {
-        "lastModified": 1796734786,
-        "narHash": "sha256-5pi0c1NOrUZEN+E3ZWROlF9JyN7mnZPzZV7uTiooqsg=",
+        "lastModified": 1798495128,
+        "narHash": "sha256-E2trDfF6IVY7enEqqejFhZgIKCW2PKkdeIYI/7xEO/I=",
         "ref": "refs/heads/main",
-        "rev": "ac10cc18bebdf36c2ee91fe67db9e6a70e822506",
-        "revCount": 27,
+        "rev": "654560ac8db7b260d8d6d4a12d6826d04e119186",
+        "revCount": 31,
         "type": "git",
         "url": "ssh://git@github.com/Entenwilli/shell"
       },
