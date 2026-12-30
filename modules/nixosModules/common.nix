@@ -236,6 +236,7 @@
       mecab
       inputs.entenvim.packages.${pkgs.stdenv.hostPlatform.system}.default
       claude-desktop
+      keepassxc
     ];
 
     # Create Data Flow Analysis symlink
