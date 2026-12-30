@@ -62,6 +62,12 @@
     security.polkit.enable = true;
     security.polkit.enablePkexecWrapper = true;
 
+    system.userActivationScripts.restart-hyprpolkitagent.text = ''
+      if ${pkgs.systemd}/bin/systemctl --user is-active --quiet graphical-session.target; then
+        ${pkgs.systemd}/bin/systemctl --user restart hyprpolkitagent.service || true
+      fi
+    '';
+
     # This will add each flake input as a registry
     # To make nix3 commands consistent with your flake
     nix.registry = (lib.mapAttrs (_: flake: {inherit flake;})) ((lib.filterAttrs (_: lib.isType "flake")) inputs);
