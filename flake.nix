@@ -48,6 +48,10 @@
     nixos-anywhere.url = "github:nix-community/nixos-anywhere";
     nixos-anywhere.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Mail server
+    nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
+    nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
+
     # Minecraft servers
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
 

@@ -68,7 +68,11 @@
     obsidian-sync.enable = true;
     paperless.enable = true;
     syncthing.enable = true;
-    traefik.enable = true;
+    traefik = {
+      enable = true;
+      dashboard.enable = true;
+      anubis.enable = true;
+    };
     uptime.enable = true;
     borgbackup.enable = true;
     binarycache.enable = true;

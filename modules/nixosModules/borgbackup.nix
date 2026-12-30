@@ -17,10 +17,27 @@
       '';
     };
 
+    options.borgbackup.repoName = lib.mkOption {
+      type = lib.types.str;
+      default = "NixOSServer";
+      description = "Name of the borg repository below backups/ on the storage box.";
+    };
+
+    options.borgbackup.ntfyUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://127.0.0.1:28982";
+      description = "Base URL of the ntfy server that receives backup failure alerts.";
+    };
+
     config = lib.mkIf config.borgbackup.enable {
-      borgbackup.sourcePaths = ["/root" "/home/felix/"];
+      borgbackup.sourcePaths = ["/root"] ++ lib.optional (config.users.users ? felix) "/home/felix/";
 
       systemd.tmpfiles.rules = ["d /.snapshots 0700 root root -"];
+
+      programs.ssh.knownHosts.hetzner-storagebox = {
+        hostNames = ["[u543537.your-storagebox.de]:23"];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
+      };
 
       sops.secrets."ntfy-borg-alerts-env" = {};
 
@@ -40,13 +57,13 @@
               -H "Priority: high" \
               -H "Tags: warning,floppy_disk" \
               --data-binary @- \
-              http://127.0.0.1:28982/server-backups
+              ${config.borgbackup.ntfyUrl}/server-backups
         '';
       };
 
       services.borgbackup.jobs.backup = {
         doInit = true;
-        repo = "ssh://u543537@u543537.your-storagebox.de:23/./backups/NixOSServer";
+        repo = "ssh://u543537@u543537.your-storagebox.de:23/./backups/${config.borgbackup.repoName}";
         environment = {
           BORG_RSH = "ssh -i /root/id_backup";
         };
