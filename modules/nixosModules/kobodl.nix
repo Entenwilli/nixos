@@ -5,7 +5,7 @@
     lib,
     ...
   }: {
-    environment.systemPackages = [
+    environment.systemPackages = lib.optionals (!config.focusedMode.enable) [
       pkgs.kobodl
     ];
 

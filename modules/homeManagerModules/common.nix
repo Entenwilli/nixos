@@ -6,6 +6,7 @@
   flake.homeManagerModules.common = {
     pkgs,
     config,
+    lib,
     ...
   }: {
     imports = [
@@ -25,6 +26,7 @@
       self.homeManagerModules.dunst
       self.homeManagerModules.fastfetch
       self.homeManagerModules.fish
+      self.homeManagerModules.focused-mode
       self.homeManagerModules.hyprland
       self.homeManagerModules.impermanence
       self.homeManagerModules.languages
@@ -109,25 +111,28 @@
 
     niri.enable = true;
 
-    home.packages = [
-      pkgs.proton-vpn
-      (pkgs.writeShellApplication {
-        name = "typing";
+    home.packages =
+      lib.optionals (!config.focusedMode.enable) [
+        pkgs.proton-vpn
+      ]
+      ++ [
+        (pkgs.writeShellApplication {
+          name = "typing";
 
-        text = ''
-          value=$(fcitx5-remote -n)
+          text = ''
+            value=$(fcitx5-remote -n)
 
-          if [ "$value" == "keyboard-us" ]; then
-            echo "us"
-          elif [ "$value" == "mozc" ]; then
-            echo "jp"
-          fi
-        '';
-      })
-      pkgs.jq
-      pkgs.wine64Packages.unstableFull
-      pkgs.unstable.winetricks
-    ];
+            if [ "$value" == "keyboard-us" ]; then
+              echo "us"
+            elif [ "$value" == "mozc" ]; then
+              echo "jp"
+            fi
+          '';
+        })
+        pkgs.jq
+        pkgs.wine64Packages.unstableFull
+        pkgs.unstable.winetricks
+      ];
     hyprland.keyboardLayout = "us";
 
     # Enable starship promt

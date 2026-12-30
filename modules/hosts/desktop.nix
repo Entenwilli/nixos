@@ -49,6 +49,17 @@
       self.nixosModules.llama
     ];
 
+    specialisation.focused = {
+      configuration = {
+        imports = [
+          self.nixosModules.desktop-focused
+        ];
+      };
+    };
+
+    # Boot into focused mode by default (newest generation of the focused specialisation)
+    boot.lanzaboote.settings.default = "nixos-generation-*-specialisation-focused-*";
+
     specialisation.freetime = {
       configuration = {
         imports = [
@@ -61,12 +72,14 @@
     environment.systemPackages = with pkgs;
       [
         btop-rocm
+        via
+      ]
+      ++ lib.optionals (!config.focusedMode.enable) [
         scrcpy
         android-tools
-        via
         wonderdraft
       ]
-      ++ lib.concatMap mkSpecialisationScripts ["freetime"];
+      ++ lib.concatMap mkSpecialisationScripts ["focused" "freetime"];
 
     hostRole = "desktop";
 
@@ -117,6 +130,15 @@
     #
     # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
     system.stateVersion = "25.05"; # Did you read the comment?
+  };
+  flake.nixosModules.desktop-focused = {...}: {
+    system.nixos.tags = ["focused"];
+
+    environment.etc."specialisation".text = "focused";
+
+    focusedMode.enable = true;
+
+    home-manager.users.felix.focusedMode.enable = true;
   };
   flake.nixosModules.desktop-freetime = {
     pkgs,

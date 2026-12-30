@@ -13,6 +13,7 @@
       self.nixosModules.bluetooth
       self.nixosModules.borgbackup
       self.nixosModules.drawing
+      self.nixosModules.focused-mode
       self.nixosModules.gaming
       self.nixosModules.host-role
       self.nixosModules.hyprland
@@ -204,40 +205,43 @@
 
     # List packages installed in system profile. To search, run:
     # $ nix search wget
-    environment.systemPackages = with pkgs; [
-      gnome-network-displays
-      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-      wget
-      age
-      sops
-      git
-      fastfetch
-      nodejs
-      gcc
-      prettierd
-      playerctl
-      pamixer
-      pulseaudio
-      binutils
-      libarchive
-      man-pages
-      glibcInfo
-      eclipse-dfa
-      adwaita-icon-theme
-      shared-mime-info
-      element-desktop
-      xdg-user-dirs
-      qbittorrent
-      goldendict-ng
-      hunspell
-      solidtime-desktop
-      lnxlink
-      hyprland-preview-share-picker
-      mecab
-      inputs.entenvim.packages.${pkgs.stdenv.hostPlatform.system}.default
-      claude-desktop
-      keepassxc
-    ];
+    environment.systemPackages = with pkgs;
+      [
+        gnome-network-displays
+        vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+        wget
+        age
+        sops
+        git
+        fastfetch
+        nodejs
+        gcc
+        prettierd
+        playerctl
+        pamixer
+        pulseaudio
+        binutils
+        libarchive
+        man-pages
+        glibcInfo
+        eclipse-dfa
+        adwaita-icon-theme
+        shared-mime-info
+        xdg-user-dirs
+        goldendict-ng
+        hunspell
+        solidtime-desktop
+        lnxlink
+        hyprland-preview-share-picker
+        mecab
+        inputs.entenvim.packages.${pkgs.stdenv.hostPlatform.system}.default
+        keepassxc
+      ]
+      ++ lib.optionals (!config.focusedMode.enable) [
+        element-desktop
+        qbittorrent
+        claude-desktop
+      ];
 
     # Create Data Flow Analysis symlink
     system.activationScripts = {

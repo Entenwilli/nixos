@@ -10,25 +10,28 @@
 
     config = lib.mkIf config.development.enable {
       # Install required packages
-      home.packages = with pkgs; [
-        cz-cli
-        yarn
-        gnumake
-        libgcc
-        cmake
-        llvmPackages_latest.lldb
-        valgrind
-        bacon
-        clippy
-        rust-rover
-        texliveFull
-        cargo
-        rustc
-        openjdk17
-        intellij-idea
-        neovide
-        claude-code
-      ];
+      home.packages = with pkgs;
+        [
+          cz-cli
+          yarn
+          gnumake
+          libgcc
+          cmake
+          llvmPackages_latest.lldb
+          valgrind
+          bacon
+          clippy
+          rust-rover
+          texliveFull
+          cargo
+          rustc
+          openjdk17
+          intellij-idea
+          neovide
+        ]
+        ++ lib.optionals (!config.focusedMode.enable) [
+          claude-code
+        ];
 
       # Configure git
       programs.git = {
