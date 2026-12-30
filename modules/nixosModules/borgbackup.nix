@@ -29,6 +29,12 @@
       description = "Base URL of the ntfy server that receives backup failure alerts.";
     };
 
+    options.borgbackup.successPushUrlFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "File containing a URL that is requested after every successful backup, e.g. an Uptime Kuma push monitor.";
+    };
+
     config = lib.mkIf config.borgbackup.enable {
       borgbackup.sourcePaths = ["/root"] ++ lib.optional (config.users.users ? felix) "/home/felix/";
 
@@ -41,7 +47,14 @@
 
       sops.secrets."ntfy-borg-alerts-env" = {};
 
-      systemd.services.borgbackup-job-backup.onFailure = ["borgbackup-notify-failure.service"];
+      systemd.services.borgbackup-job-backup = {
+        onFailure = ["borgbackup-notify-failure.service"];
+        serviceConfig.ExecStartPost = lib.mkIf (config.borgbackup.successPushUrlFile != null) [
+          (pkgs.writeShellScript "borgbackup-push-success" ''
+            ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 30 -o /dev/null "$(cat ${config.borgbackup.successPushUrlFile})"
+          '')
+        ];
+      };
       systemd.services.borgbackup-notify-failure = {
         description = "Notify via ntfy about failed borg backup";
         serviceConfig = {

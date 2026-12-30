@@ -13,7 +13,11 @@
     ];
   };
 
-  flake.nixosModules.box = {pkgs, ...}: {
+  flake.nixosModules.box = {
+    config,
+    pkgs,
+    ...
+  }: {
     imports = [
       self.nixosModules.box-hardware
       self.nixosModules.box-disk
@@ -44,10 +48,12 @@
       enable = true;
       repoName = "Box";
       ntfyUrl = "https://notifications.fschwickerath.de";
+      successPushUrlFile = config.sops.secrets."uptime-kuma-borg-push-url".path;
     };
 
     sops.secrets."borg-passphrase".path = "/root/borg";
     sops.secrets."borg-ssh-key".path = "/root/id_backup";
+    sops.secrets."uptime-kuma-borg-push-url" = {};
 
     sops.defaultSopsFile = ../../secrets/nixos-box.yaml;
     sops.defaultSopsFormat = "yaml";
