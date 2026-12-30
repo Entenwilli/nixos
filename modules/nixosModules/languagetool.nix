@@ -212,7 +212,7 @@
             rule = "Host(`languagetool.fschwickerath.de`)";
             service = "languagetoolService";
             tls.certResolver = "resolver";
-            middlewares = ["chainNoAuth"];
+            middlewares = ["chainNoAnubis"];
           };
         };
       };

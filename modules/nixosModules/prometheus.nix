@@ -27,6 +27,14 @@
             ];
           }
           {
+            job_name = "anubis";
+            static_configs = [
+              {
+                targets = ["127.0.0.1:8924"];
+              }
+            ];
+          }
+          {
             job_name = "node";
             static_configs = [
               {

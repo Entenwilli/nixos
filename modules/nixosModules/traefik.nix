@@ -12,6 +12,20 @@
         restartUnits = ["traefik.service"];
       };
 
+      services.anubis.instances."" = {
+        settings = {
+          BIND_NETWORK = "tcp";
+          BIND = "127.0.0.1:8923";
+          METRICS_BIND_NETWORK = "tcp";
+          METRICS_BIND = "127.0.0.1:8924";
+          TARGET = " ";
+          PUBLIC_URL = "https://anubis.fschwickerath.de";
+          REDIRECT_DOMAINS = "fschwickerath.de,*.fschwickerath.de";
+          COOKIE_DOMAIN = "fschwickerath.de";
+          WEBMASTER_EMAIL = "admin@fschwickerath.de";
+        };
+      };
+
       services.traefik = {
         enable = true;
 
@@ -86,7 +100,23 @@
             middlewares = ["chainRequireAuth"];
           };
 
+          http.services.anubisService.loadBalancer.servers = [
+            {
+              url = "http://127.0.0.1:8923";
+            }
+          ];
+
+          http.routers.anubis = {
+            entryPoints = ["websecure"];
+            rule = "Host(`anubis.fschwickerath.de`)";
+            service = "anubisService";
+            tls.certResolver = "resolver";
+            middlewares = ["chainNoAnubis"];
+          };
+
           http.middlewares = {
+            anubis.forwardAuth.address = "http://127.0.0.1:8923/.within.website/x/cmd/anubis/api/check";
+
             secureHeaders.headers = {
               accessControlAllowMethods = ["GET" "PUT" "OPTIONS"];
               accessControlMaxAge = 100;
@@ -133,6 +163,18 @@
             };
 
             chainNoAuth = {
+              chain = {
+                middlewares = [
+                  "rateLimiting"
+                  "redirectToHTTPS"
+                  "anubis"
+                  "secureHeaders"
+                  "compressTraffic"
+                ];
+              };
+            };
+
+            chainNoAnubis = {
               chain = {
                 middlewares = [
                   "rateLimiting"
