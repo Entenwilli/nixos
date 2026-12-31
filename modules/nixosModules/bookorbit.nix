@@ -42,6 +42,15 @@
             tls.certResolver = "resolver";
             middlewares = ["chainNoAuth"];
           };
+
+          routers.bookorbitApiRouter = {
+            entryPoints = ["websecure"];
+            rule = "Host(`read.fschwickerath.de`) && PathPrefix(`/api/`)";
+            priority = 100;
+            service = "bookorbitService";
+            tls.certResolver = "resolver";
+            middlewares = ["chainNoAnubis"];
+          };
         };
       };
 
