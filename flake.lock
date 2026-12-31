@@ -1043,6 +1043,26 @@
         "type": "github"
       }
     },
+    "macro-tracker": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798717833,
+        "narHash": "sha256-sM/qdaKhuryhdPn5YfNjW4uf8+/LkrxZwI3TcKFcgTw=",
+        "ref": "refs/heads/main",
+        "rev": "c252097500e35c28a5f4ce6f06ce6051dd0b03f4",
+        "revCount": 25,
+        "type": "git",
+        "url": "ssh://git@github.com/Entenwilli/MacroTracker"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/Entenwilli/MacroTracker"
+      }
+    },
     "nix-minecraft": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -1477,6 +1497,7 @@
         "impermanence": "impermanence",
         "import-tree": "import-tree_2",
         "lanzaboote": "lanzaboote",
+        "macro-tracker": "macro-tracker",
         "nix-minecraft": "nix-minecraft",
         "nixos-anywhere": "nixos-anywhere",
         "nixos-mailserver": "nixos-mailserver",
