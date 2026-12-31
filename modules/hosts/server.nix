@@ -44,6 +44,7 @@
       self.nixosModules.binarycache
       self.nixosModules.homeassistant
       self.nixosModules.languagetool
+      self.nixosModules.macro-tracker
       self.nixosModules.minecraft
       self.nixosModules.minecraft-manager
       self.nixosModules.grafana
@@ -88,6 +89,7 @@
       ];
     };
     languagetool.enable = true;
+    macro-tracker.enable = true;
 
     programs.ssh.startAgent = true;
     sops.defaultSopsFile = ../../secrets/nixos-server.yaml;

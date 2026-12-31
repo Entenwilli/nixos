@@ -62,6 +62,10 @@
     entenshell-cli.url = "git+ssh://git@github.com/Entenwilli/Entenshell-CLI";
     entenshell-cli.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Macro Tracker
+    macro-tracker.url = "git+ssh://git@github.com/Entenwilli/MacroTracker";
+    macro-tracker.inputs.nixpkgs.follows = "nixpkgs";
+
     # Color theming
     base16.url = "github:SenchoPens/base16.nix";
     color-schemes.url = "github:tinted-theming/schemes";
