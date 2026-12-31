@@ -31,6 +31,15 @@
             tls.certResolver = "resolver";
             middlewares = ["chainNoAuth"];
           };
+
+          routers.timeApiRouter = {
+            entryPoints = ["websecure"];
+            rule = "Host(`time.fschwickerath.de`) && (PathPrefix(`/api/`) || PathPrefix(`/oauth/`))";
+            priority = 100;
+            service = "timeService";
+            tls.certResolver = "resolver";
+            middlewares = ["chainNoAnubis"];
+          };
         };
       };
 
