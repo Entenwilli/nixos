@@ -1050,11 +1050,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798719588,
-        "narHash": "sha256-M+6bmK/NcA/r7aSkOHFeloqosCSh3XYUudY6IDyWsvE=",
+        "lastModified": 1798800332,
+        "narHash": "sha256-ianEz/jMEu+pfFzKgBHxufoksI1dQlQ4TbSt2JPc+BY=",
         "ref": "refs/heads/main",
-        "rev": "ab0cb46d73fb34ba160755b4a074b3c3afb7cd2b",
-        "revCount": 27,
+        "rev": "6f204672673dd4f2a243016c0e149152fc85c0f7",
+        "revCount": 29,
         "type": "git",
         "url": "ssh://git@github.com/Entenwilli/MacroTracker"
       },
