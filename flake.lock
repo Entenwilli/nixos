@@ -1047,14 +1047,15 @@
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "nixpkgs-android": "nixpkgs-android"
       },
       "locked": {
-        "lastModified": 1798800332,
-        "narHash": "sha256-ianEz/jMEu+pfFzKgBHxufoksI1dQlQ4TbSt2JPc+BY=",
+        "lastModified": 1798914504,
+        "narHash": "sha256-xHbgde+p/fEXqUhRO2TtyMnPShNhPwUXQ03yBKfF7rs=",
         "ref": "refs/heads/main",
-        "rev": "6f204672673dd4f2a243016c0e149152fc85c0f7",
-        "revCount": 29,
+        "rev": "b706561f92766933d3b4b1b9b3f5c9e070b40710",
+        "revCount": 46,
         "type": "git",
         "url": "ssh://git@github.com/Entenwilli/MacroTracker"
       },
@@ -1205,6 +1206,22 @@
       "original": {
         "id": "nixpkgs",
         "type": "indirect"
+      }
+    },
+    "nixpkgs-android": {
+      "locked": {
+        "lastModified": 1798703951,
+        "narHash": "sha256-nQAwnpTmcUIDa69zhFZA75nCjxIBDa08l4Eq1ZQAhQ0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "32495c760d5d963a175b0048d9447612acc3574f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
       }
     },
     "nixpkgs-lib": {
